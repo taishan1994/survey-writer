@@ -1,0 +1,21 @@
+\documentclass{article}
+% Put the official style for your chosen year here, e.g. neurips_2026.sty.
+\IfFileExists{neurips_2026.sty}{\usepackage[preprint,nonatbib]{neurips_2026}}{\usepackage[margin=1in]{geometry}}
+\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx}
+@@CJK@@
+\usepackage[unicode,colorlinks,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\title{@@TOPIC@@}
+\author{@@AUTHOR@@}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+% Question, scope, key result, sensitivity, limitation.
+@@ABSTRACT@@
+\end{abstract}
+@@SECTIONS@@
+% Replace example headings as needed. Never use nocite-all to inflate coverage.
+\bibliographystyle{plain}
+\bibliography{library}
+\end{document}
