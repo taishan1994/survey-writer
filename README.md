@@ -6,7 +6,7 @@
 
 The repository is designed for long-form technical surveys. It includes bundled writing modules from Best Paper Skills, an adapted PaperBanana figure workflow, a structured survey workspace, and a complete GPU kernel generation survey as a reference project.
 
-[中文使用说明](#中文简介) · [English workflow](#workflow) · [Kernel example](examples/kernel/README.md) · [Third-party notices](skills/survey-writer/THIRD_PARTY.md)
+[中文使用说明](#中文简介) · [English workflow](#workflow) · [Kernel example](examples/kernel/README.md) · [Sparse matrix example](examples/sparse-matrix/README.md) · [Third-party notices](skills/survey-writer/THIRD_PARTY.md)
 
 ## 中文简介
 
@@ -174,7 +174,9 @@ The exact columns and validation rules are documented in [workspace.md](skills/s
 - Evidence notes for technical-inheritance arrows
 - A replay script that demonstrates how delivery rules can change aggregate rankings
 
-Start with the [example README](examples/kernel/README.md). Run the deterministic replay and the test suite with:
+[`examples/sparse-matrix/`](examples/sparse-matrix/) is a bilingual survey project on sparse matrix computation in LLM inference. It contains a 73-entry BibTeX library, PaperBanana-style taxonomy and timeline figures, recent LLM sparsity papers, and compiled Chinese and English PDFs.
+
+Start with the [kernel example README](examples/kernel/README.md) or the [sparse matrix example README](examples/sparse-matrix/README.md). Run the deterministic replay and the test suite with:
 
 ```sh
 python examples/kernel/replay.py

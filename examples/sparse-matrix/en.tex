@@ -1,0 +1,201 @@
+\documentclass{article}
+\IfFileExists{neurips_2026.sty}{\usepackage[preprint,nonatbib]{neurips_2026}}{\usepackage[margin=0.8in]{geometry}}
+\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx}
+\usepackage[unicode,colorlinks,allcolors=blue]{hyperref}
+\graphicspath{{figures/}}\setlength{\emergencystretch}{2em}
+\title{Sparse Matrix Computation for LLM Inference: Formats, Kernels, Hardware, and Adaptive Systems}
+\author{Survey draft}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Sparse matrix computation is a systems co-design problem. This survey centers on sparse linear layers in LLM inference, with scientific computing, graph learning, and sparse attention as contrasts. Skipping zeros is only the first step; irregular indices, load imbalance, low arithmetic intensity, format conversion, synchronization, and output assembly determine whether a local kernel speedup survives end to end. This survey organizes SpMV, SpMM, SpGEMM, SDDMM, and SpTRSV around five coupled layers: representation, kernel mapping, hardware, compiler, and workload. We review CSR, COO, ELL, SELL-C-$\sigma$, CSR5, block formats, compressed indices, row/warp/merge/tile/hash mappings, Tensor Core kernels, TACO, the MLIR sparse tensor dialect, SparseTIR, and sparse accelerators including SpArch, SIGMA, Gamma, and Flexagon. SparseZETA reformulates SpMV autotuning as behavior cloning with self-training, predicting compression, blocking, mapping, and reduction actions with lightweight inference rather than exhaustive search\cite{sparsezeta2026}. We propose an evidence hierarchy that reports kernel time separately from conversion, preprocessing, synchronization, communication, and repeated end-to-end execution. The synthesis yields three conclusions. First, a sparse format is not a static choice independent of scheduling; matrix structure and target hardware jointly determine the useful representation. Second, SpMM and SpGEMM increasingly bottleneck on partial-sum merge, index traffic, and output locality rather than multiply units. Third, sparse LLMs and graph workloads turn sparsity into a dynamic systems problem in which pattern changes, precision, and preprocessing must be optimized together. Reported speedups are retained within their original experimental boundaries and are not treated as a unified benchmark.
+\end{abstract}
+\section{Introduction}
+What is sparse matrix computation. A sparse matrix $A\in\mathbb{R}^{m\times n}$ contains mostly zeros, so a system stores nonzero values and their coordinates and skips invalid multiply-adds in SpMV, SpMM, SpGEMM, SDDMM, and SpTRSV. For SpMV, $y_i=\sum_{j\in\mathcal{N}(i)}A_{ij}x_j$ performs roughly $2\mathrm{nnz}(A)$ floating-point operations, while values, indices, and indirect vector loads create a much larger memory footprint. The central work is therefore index generation and access, nonzero multiply-add, and reduction or merge, rather than FLOP reduction alone.
+
+Which hardware instructions implement it. CPUs use AVX2/AVX-512 vector loads, gathers, FMA, horizontal reductions, and masked or compress operations for regularized row and block fragments; RISC-V vector uses vector loads, masked FMA, segment loads, and reductions. GPUs use CUDA-core loads, integer address arithmetic, FMA, shuffle, ballot, and cooperative reductions, while Tensor Cores use MMA/WGMMA instructions for block-sparse or explicitly zero-filled tiles. Asynchronous GPUs combine TMA movement, warp specialization, and WGMMA in producer--consumer pipelines. Specialized accelerators add index comparison, compressed-stream decode, address generation, and merge units. SpMV is therefore commonly memory-bound. Performance depends on coalescing, cache reuse, row-length distribution, and reduction overhead rather than peak FLOP/s. SpMM increases reuse through a dense right operand but adds output tiling and register pressure. SpGEMM must construct an unknown output pattern and SpTRSV must honor triangular dependencies.
+
+Many papers report the best kernel speedup on a selected matrix. This can hide conversion and preprocessing amortization. A shared-memory study explicitly measured format conversion and found that a hybrid method needed hundreds of SpMV repetitions to cover conversion cost\cite{bergmans2025spmv}. SMaT, FlashSparse, Acc-SpMM, cuTeSpMM, AsyncSparse, and Libra show that Tensor Core implementations still differ in block extraction, thread mapping, redundant work, and heterogeneous-core selection\cite{smat2024,flashsparse2024,libra2025}. We therefore treat representation, schedule, hardware, workload, and evidence as one problem.
+
+This survey asks four questions. Which structural assumptions are encoded by sparse formats? How do bottlenecks change across SpMV, SpMM, SpGEMM, SDDMM, and SpTRSV? How do compilers, autotuners, and accelerators expose structure to hardware? How should comparisons be designed across matrices, platforms, and repetition counts?
+\begin{table}[t]
+\centering\small
+\caption{Hardware instruction paths for sparse matrix computation. Instructions perform local operations; formats and schedules turn irregular structure into executable local sequences.}
+\label{tab:isa}
+\begin{tabularx}{\linewidth}{l l X X}
+\toprule
+Path & Typical instruction/unit & Sparse operation & Conditions and cost\\
+\midrule
+CPU SIMD & AVX2/AVX-512 load/gather/FMA/mask/reduce & row-fragment FMA, indexed loads, masked reduction & needs reordering, padding, or blocking\\
+RISC-V Vector & vector load, segment load, masked FMA, reduction & variable-length nonzero arithmetic and reduction & adds address-generation and index-stream overhead\\
+GPU CUDA Core & load, integer address, FMA, shuffle, ballot & row mapping, merge, cooperative or atomic reduction & indirect access, divergence, synchronization\\
+Tensor Core & MMA, WMMA, WGMMA & block-sparse or explicit-zero-filled SpMM/SpGEMM tiles & requires block layout and may pay padding/reordering\\
+Async GPU & TMA + warp specialization + WGMMA & overlap producer--consumer movement and MMA & high throughput for large tiles, complex scheduling\\
+Specialized units & index compare, addrgen, decode, merge & index intersection, compressed decode, address generation, partial-sum merge & high efficiency but format/workload coupling\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Scope and Prior Surveys}
+We cover public papers, technical reports, and reproducible artifacts from 2009--2026, focusing on numerical sparse linear algebra and dataflows whose central object is a sparse matrix. Inclusion is defined by the execution path. We include work that uses Sparse Tensor Cores, Sparse MMA, MMA/WGMMA, 2:4, 4:8, V:N:M, or other hardware-executable sparse metadata, as well as work that executes SpMV, SpMM, SpGEMM, SDDMM, or sparse attention directly over bitmap, compressed-index, or sparse-KV representations. Graph neural networks, sparse attention, and pruning are included when they change the matrix workload. Libraries, format conversion, and preprocessing are part of total cost. Papers that only report parameter reduction, pruning ratio, or accuracy without a sparse execution path are treated as upstream compression background rather than kernel speedup evidence.
+
+A recent SpMV survey organizes classic, autotuned, machine-learning, mixed-precision, CPU, GPU, FPGA, processing-in-memory, heterogeneous, and distributed techniques\cite{gao2024survey}. A GPU SpMM survey groups memory access, load balance, compilers, Tensor Cores, reordering, and adaptive methods\cite{spmmreview2024}. We extend these surveys by connecting SpGEMM, SDDMM, SpTRSV, and accelerators, by treating sparse LLM patterns as a workload source, and by separating kernel evidence from conversion and end-to-end evidence.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{taxonomy_paperbanana.png}\caption{A decision map for sparse matrix systems. Representation, kernel mapping, and hardware constrain one another; compilers and autotuners search their combinations under workload constraints.}\label{fig:taxonomy}\end{figure}
+\section{Problem Definition and Taxonomy}
+\subsection{Core operations}
+SpMV produces a vector and appears in iterative solvers, PageRank, and graph traversal\cite{saad2003iterative}. SpMM multiplies a sparse matrix by a dense matrix; the number of dense columns controls reuse and register pressure. SpGEMM multiplies two sparse matrices and usually separates symbolic and numeric phases\cite{buluc2012parallel}. SDDMM computes masked inner products and is common in graph learning and sparse attention. SpTRSV solves $Lx=b$ or $Ux=b$ and is limited by dependency depth and level width.
+\begin{table}[t]
+\centering\small
+\caption{Operations, bottlenecks, and common system strategies.}
+\label{tab:ops}
+\begin{tabularx}{\linewidth}{l l X X}
+\toprule
+Operation & Output & Main bottleneck & Typical strategies\\
+\midrule
+SpMV & vector & bandwidth, row imbalance, indirect loads & row/warp mapping, merge-based, SELL/CSR5, reordering\\
+SpMM & dense matrix & reuse, output tiles, registers & 2D tiles, block sparsity, Tensor Cores\\
+SpGEMM & sparse matrix & partial products, merge, output locality & inner/outer/Gustavson, hash, streaming merge\\
+SDDMM & masked matrix & matching, reduction & structured tiles, fusion, prefetch\\
+SpTRSV & vector & dependency and synchronization & level scheduling, task pools, fine-grained communication\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Complexity is not an execution model}
+For SpMV, $O(\mathrm{nnz})$ omits index traffic, random access, atomics, and synchronization. For SpGEMM, $\mathrm{nnz}(C)$ does not predict the number of intermediate products. We use three layers: algorithmic work, representation bytes and padding, and system costs for kernels, conversion, preprocessing, communication, and synchronization.
+\section{Storage Formats and Structural Assumptions}
+CSR stores values, column indices, and row pointers. It is compact and general, but exposes irregular rows. CSC favors column access, COO is easy to load in parallel but needs reduction, and ELL trades padding for regularity. SELL-C-$\sigma$ sorts and slices rows to improve SIMD utilization\cite{kreutzer2014sell}. CSR5 introduces tile descriptors for segmented reduction and portability\cite{liu2015csr5}.
+
+Block formats amortize indices and fit vector and Tensor Core instructions, but introduce padding and structural error. For pruning and attention workloads, block size is an interface between model structure and hardware instructions. EC-SpMV uses block extraction and compressed indices for sparse LLM inference\cite{ecspmv2025}.
+
+Format choice should use total time
+\[
+T_{\mathrm{total}}=T_{\mathrm{convert}}+T_{\mathrm{preprocess}}+R T_{\mathrm{kernel}}+T_{\mathrm{sync}},
+\]
+where $R$ is the number of repetitions. Conversion can be amortized only when
+\[
+R>R^*=\frac{T_{\mathrm{convert}}+T_{\mathrm{preprocess}}}{T_{\mathrm{baseline}}-T_{\mathrm{kernel}}}.
+\]
+This explains why online inference, one-shot analysis, and long iterative solvers prefer different formats.
+\section{Kernel Mapping and Platform Evolution}
+\subsection{CPU and SIMD}
+CPU kernels must reconcile vector width with irregular positions. SELL-C-$\sigma$ improves SIMD occupancy by sorting short row slices, CSR5 handles boundaries and segmented reduction, and hybrid formats select among layouts using matrix statistics. HYB5 uses a learned selector between SELL-C-$\sigma$ and CSR5\cite{gao2024survey}. A 2025 shared-memory study combines blocking, ordering, and parallel strategies while measuring conversion cost\cite{bergmans2025spmv}.
+\subsection{GPU SpMV}
+Common mappings are one-thread-per-row, one-warp-per-row, CTA-per-row, and merge-based. Bell and Garland established a throughput-oriented baseline\cite{bell2009spmv}. Warp-per-row reduces divergence for heavy-tailed row lengths, while merge-based methods turn nonzeros and output positions into a regular work queue\cite{merrill2016merge}. HBP uses a hash transformation to group similar loads in two-dimensional partitions and reports preprocessing and SpMV speedups on Orin and RTX 4090\cite{yan2025hbp}. Its benefit depends on structure and repetition count.
+\subsection{SpMM, SpGEMM, and Tensor Cores}
+SpMM reuses a dense right operand, but output writes, index expansion, and imbalance can erase the arithmetic-intensity gain. DASP uses dense MMA units for general sparse input. SMaT combines block sparsification, permutation, and low-level MMA APIs\cite{dasp2023,smat2024}. FlashSparse reduces redundant Tensor Core work and mapping overhead\cite{flashsparse2024}. Acc-SpMM combines data-affinity reordering with adaptive sparse load balance\cite{zhao2025accspmm}. cuTeSpMM introduces TCU-synergy to distinguish matrices that benefit from explicit zero filling\cite{xiang2025cutespmm}. AsyncSparse exposes TMA, warp specialization, and WGMMA through WCSR and BCSR paths\cite{liu2026asyncsparse}. Occamy adds sparsity-capable streaming units to a silicon-proven RISC-V chiplet system and supports sparse-dense and sparse-sparse linear algebra through index comparison and indirect address generation\cite{scheffler2025occamy}. SpComm3D treats sparse communication as a first-class problem for distributed SDDMM and SpMM\cite{spcomm3d2024}. Libra combines Tensor Cores and CUDA cores with two-dimensional locality and utilization awareness\cite{libra2025}.
+
+SpGEMM is dominated by partial products. SpArch uses a streaming merger, compressed representation, Huffman scheduling, and row prefetching to reduce DRAM traffic\cite{sparch2020}. SIGMA and Gamma explore flexible interconnects and dataflows, while Flexagon switches between inner, outer, and Gustavson dataflows based on input properties\cite{spada2023}\cite{sigma2020,gamma2022,flexagon2023}. IOPS hybrids inner and outer products for both SpMSpM and SpMM\cite{iops2023}.
+\subsection{SpTRSV and synchronization}
+SpTRSV parallelism is determined by the dependency graph. Multi-GPU designs need partitioning, dependency notifications, task pools, and fine-grained communication. Xie et al. use NVSHMEM and a malleable task pool to reduce migration and synchronization overhead\cite{xie2020sptrsv}.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{timeline_llm_paperbanana.png}\caption{Technology timeline. Early work focused on formats and load balance, compiler work made formats and loop transformations composable, and recent work targets Tensor Cores, heterogeneous cores, and dynamic sparse workloads. Arrows indicate technical reuse rather than temporal adjacency.}\label{fig:timeline}\end{figure}
+\section{Compilers, Autotuning, and Hardware Co-design}
+TACO decomposes sparse formats into dimension-level storage components and generates loops from tensor algebra expressions\cite{kjolstad2017taco}. A unified iteration-space framework extends strip-mining, tiling, parallelization, and vectorization to sparse position spaces\cite{kjolstad2020iteration}. The MLIR sparse tensor dialect treats sparsity as a tensor property so a sparse-agnostic front end can lower to format-specific code\cite{bik2022mlir}. SparseTIR uses composable formats and transformations for deep learning and reports end-to-end GNN gains\cite{sparseTIR2023}.
+
+The common abstraction is structure description plus schedule description plus target hardware. Differences lie in whether structure is static, formats are composable, schedules are explicit, and preprocessing is costed. Future autotuners should search format, tile, mapping, precision, and conversion timing jointly.
+
+Accelerators harden these choices into dataflows. EIE compresses weights and activations, while SCNN uses a Cartesian-product dataflow for sparse inputs and weights\cite{eie2016,scnn2017}. SpArch, SIGMA, Gamma, and Flexagon target general matrix multiplication. NVIDIA Ampere's 2:4 sparsity writes a model constraint into Tensor Core instructions\cite{nvidiasparse2020}. The trade-off is expressive sparsity versus predictable hardware throughput.
+\section{Sparse Matrix Computation in LLM Inference}
+\subsection{From pruned weights to sparse linear layers}
+Transformer projections and MLP layers can be written as $Y=WX$. After pruning $W$, prefill usually forms a wider SpMM, while batch-one decode is closer to SpMV or SpMSpV. This phase difference means that one compressed format does not automatically cover both regimes. Flash-LLM separates sparse loading from dense Tensor-Core tiles through a Load-as-Sparse, Compute-as-Dense design\cite{flashllm2024}. For roughly 50% moderate unstructured sparsity, Lu et al. propose a three-layer Sparse-TC, Slot-Filling, and Residual format and jointly use Sparse Tensor Cores and CUDA Cores, reporting a sparse kernel that exceeds dense GEMM on their test platform\cite{lu2026moderate}. SSpMM uses Sparse Vector Compression and transpose mapping to improve portability across Tensor Core generations and reports an end-to-end Transformer gain\cite{xue2025sspmm}. SpInfer combines bitmap decoding, SpMM kernels, and runtime scheduling for low-level sparsity\cite{spinfer2025}. GeneralSparse adapts to diverse pruning patterns through memory-access and reduction spaces\cite{generalsparse2025}.
+
+\subsection{Why sparsity is not automatically faster}
+LLM speedups depend on payload-to-metadata ratio, operator shape, and quality constraints. Decode skinny matrices underutilize Tensor Cores, while prefill batches can amortize sparse decoding. Moderate unstructured sparsity may preserve quality better than fixed 2:4 patterns but is harder to map to hardware instructions. Parameter reduction therefore does not imply higher tokens/s; metadata, kernel time, end-to-end latency, and model quality must be reported together.
+
+\subsection{Dual sparsity, low bit, and fusion}
+EC-SpMV uses hierarchical block extraction and EC-CSR delta indexing for batch-one decoder SpMV\cite{ecspmv2025}. MACKO co-designs a format and kernel for low-sparsity unstructured weights\cite{macko2025}. SPDP unifies static weight sparsity, input-adaptive skipping, CUDA-core spMspV, and Tensor-Core SpMM, but its limited benefit on extremely sparse SuiteSparse matrices shows that it is an LLM-specialized kernel\cite{kim2026spdp}. Celty combines weight and activation sparsity into SpMSpV through RLC-CSC and SIMT co-design\cite{celty2026}. UnionSparse combines low-bit weights, bitmap compression, and shared-memory decoding for edge W4A4 inference\cite{unionsparse2026}. FlashQuant fuses dense GEMM and sparse outlier SpMM to reduce global-memory traffic between the two paths\cite{flashquant2026}. Sparser, Faster, Lighter Transformer Language Models introduces sparse packing and CUDA kernels for feed-forward layers and evaluates quality, throughput, energy, and memory together\cite{cetin2026sparser}. VR-SparseQuant uses Vera Rubin elementwise 2:4 sparse FP4 instructions to represent activations as two overlapping FP4 streams, improving W4A4 error under the same FP4 value budget while reusing weight tiles in a shared-weight GEMM\cite{khaki2026vrsparsequant}. AWSLQ decomposes activations online into multiple structured-sparse NVFP4 residual terms, sharing one weight load across rungs and trading otherwise idle small-batch decode compute for W4A4 accuracy\cite{awslq2026}. These methods show that 2:4 sparsity can serve as a precision-allocation interface, rather than only as offline weight removal.
+
+\subsection{Quantization, activation sparsity, and hardware sparse instructions}
+The LLM branch in Figure~\ref{fig:timeline} also includes a boundary case. VR-SparseQuant and AWSLQ do not interpret 2:4 simply as deleting half the values. They use the 2:4 metadata as a per-token position selector. The former uses two FP4 activation streams with different scales, while the latter uses multiple residual rungs and reuses the same weight tile. The core operation remains sparse GEMM, but the sparsity comes from activation quantization and precision allocation rather than offline weight pruning. Evaluation must therefore include online quantization, scale computation, metadata movement, and shared-weight loading in end-to-end latency. As a counterpoint, a recent comparison of 2:4 sparsity and quantization reports that adding 2:4 can hurt both accuracy and speed while lower precision remains available, with benefits returning only when hardware precision becomes the bottleneck\cite{semi2four2026}. We therefore include 2:4 activation sparsity, V:N:M, sparse FP8 Llama, N:M quantization co-design, and sparse KV-cache attention under hardware sparse-instruction computation. The activation-sparsity work exploits patterns induced by Squared-ReLU and executes sparse FP8 GEMM on H100\cite{activation24sparsity2025}; V:N:M explores patterns beyond fixed 2:4 while preserving GPU executability\cite{vnm2024}. Sparse Llama FP8 combines 2:4 weights with FP8 CUTLASS kernels on Hopper\cite{sparsefp8llama2024}, while MUSTAFAR uses bitmap-compressed KV caches and an attention kernel that computes directly over the compressed representation\cite{mustafar2025}.
+
+ R-Sparse instead selects activation channels and singular-value components in a rank-aware manner, reaching 50\% model sparsity without continual training and reporting end-to-end gains with customized kernels\cite{rsparse2025}. ShadowKV combines a low-rank Key cache with an offloaded Value cache and reconstructs a minimal sparse KV set online, making cache representation and context selection a single systems problem\cite{shadowkv2025}. AlphaSparseTensor places sparse algorithm discovery, zero-block detection, hierarchical tiling, memory-computation pipelining, and layout transformation in an automated SpMM framework aimed directly at LLM inference\cite{alphasparsetensor2025}. Recent sparse matrix computation therefore spans activation channels, weight blocks, KV caches, and automatically discovered execution plans.
+
+\subsection{Inference-time sparsity along the context dimension}
+Beyond weight sparsity, long-context decode can skip most attention interactions along the sequence dimension. Inference Time Context Sparsity studies 20 models from five families and reports up to 10x acceleration over FlashInfer for sparse decode kernels on H100 at 50x sparsity; the result must be interpreted jointly with retrieval, long-range reasoning, and agentic-coding quality\cite{joshi2026contextsparsity}. RIS-Kernel organizes stochastic-geometry sampling into a weight-preserving model-agnostic engine with an approximately $O(N\log N)$ interaction target. Its current evidence is CPU-based and marginally significant, so it is best treated as an algorithmic boundary case rather than a mature GPU-kernel baseline\cite{santos2026riskernel}. Fused3S fuses sparse-attention SDDMM, softmax, and SpMM into a Tensor-Core path, showing that context sparsity also requires cross-stage data-movement optimization\cite{zhang2025fused3s}.
+
+\subsection{LLM-specific comparison}
+\begin{table}[t]
+\centering\small
+\caption{Sparse matrix computation methods for LLM inference. Phase, sparsity source, and metadata overhead determine comparability.}
+\label{tab:llm}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.12\linewidth}p{0.20\linewidth}p{0.40\linewidth}@{}}
+\toprule
+Method & Phase & Main op. & Design and limitation\\
+\midrule
+Flash-LLM & prefill/decode & SpMM & sparse loading plus dense compute, effective at higher sparsity\cite{flashllm2024}\\
+SpInfer & batch decode & SpMM & bitmap decoding and asynchronous pipeline for low-level sparsity\cite{spinfer2025}\\
+GeneralSparse & prefill/decode & SpMM & adaptive partitioning and hierarchical reduction for diverse pruning patterns\cite{generalsparse2025}\\
+EC-SpMV & batch-one decode & SpMV & hierarchical blocks and delta indices for streaming weights\cite{ecspmv2025}\\
+MACKO & batch-one decode & SpMV & low-sparsity format/kernel co-design without requiring Tensor Cores\cite{macko2025}\\
+SPDP & prefill/decode & SpMSpV+SpMM & static and dynamic sparsity with phase-specific kernels\cite{kim2026spdp}\\
+Celty & single-user decode & SpMSpV & weight and activation sparsity with RLC-CSC and SIMT co-design\cite{celty2026}\\
+UnionSparse & edge decode & low-bit SpMM & W4A4, bitmap compression, and shared-memory decoding\cite{unionsparse2026}\\
+Moderate sparse LLM & prefill/decode & SpMM & three-layer Sparse-TC/Slot-Filling/Residual format with Sparse-TC and CUDA-Core cooperation\cite{lu2026moderate}\\
+Sparser, Faster, Lighter & prefill/decode & SpMM & sparse packing and CUDA kernels for feed-forward layers, with joint quality and systems evaluation\cite{cetin2026sparser}\\
+Context Sparsity & long-context decode & sparse attention & dynamic skipping along the context dimension, with quality and kernel dependence\cite{joshi2026contextsparsity}\\
+RIS-Kernel & long-context & sparse attention & weight-preserving stochastic-geometry sampling, currently with mainly CPU evidence\cite{santos2026riskernel}\\
+VR-SparseQuant & decode & sparse FP4 GEMM & Vera Rubin elementwise 2:4 with two activation streams and shared-weight loading\cite{khaki2026vrsparsequant}\\
+AWSLQ & small-batch decode & sparse FP4 GEMM & multiple NVFP4 residual rungs share one weight load and expose an intermediate precision/arithmetic budget\cite{awslq2026}\\
+2:4 Activation & prefill/decode & sparse FP8 GEMM & activation-induced 2:4 patterns executed through GPU sparse MMA\cite{activation24sparsity2025}\\
+V:N:M & prefill/decode & structured sparse GEMM & more flexible hardware-executable patterns beyond fixed 2:4\cite{vnm2024}\\
+Sparse Llama FP8 & decode & 2:4 sparse GEMM & FP8 weights with Hopper Sparse Tensor Core and CUTLASS kernels\cite{sparsefp8llama2024}\\
+MUSTAFAR & long-context decode & sparse attention & bitmap-compressed KV cache and direct computation over compressed cache\cite{mustafar2025}\\
+Coruscant & prefill/decode & bitmap sparse SpMM & bitmap decoder and Sparse Tensor Core co-design for unstructured weights\cite{coruscant2025}\\
+SlideSparse & prefill/decode & 2:4 sparse GEMM & lossless sliding windows map 6:8-like patterns to 2:4 instructions, with overlapping-window work as the cost\cite{slidesparse2026}\\
+R-Sparse & prefill/decode & activation-sparse SpMM & rank-aware activation channels and singular-value components, with customized kernels at 50\% model sparsity\cite{rsparse2025}\\
+ShadowKV & long-context decode & sparse attention/KV & low-rank Key, offloaded Value, and online minimal KV reconstruction for capacity and throughput\cite{shadowkv2025}\\
+AlphaSparseTensor & prefill/decode & SpMM & automated zero-block discovery, hierarchical tiling, layout transformation, and memory-computation pipelining for LLMs\cite{alphasparsetensor2025}\\
+\end{tabular}
+\end{table}
+
+
+GraphBLAS expresses graph algorithms as sparse linear algebra over semirings\cite{graphblas2011}. GNNs combine SpMM, SDDMM, and sparse aggregation. Iterative solvers repeat a fixed structure and can amortize preprocessing, while preconditioners and triangular solves introduce dependencies.
+
+Sparse Transformer and BigBird restrict attention through local, global, or random patterns\cite{sparseformer2019,sparseattention2020}. FlashAttention is primarily IO-aware tiling that avoids materializing a full attention matrix, illustrating that sparse matrices and matrix avoidance are different optimization paths\cite{flashattention2022}. SparseGPT and Wanda produce unstructured or semi-structured weights, but compression becomes throughput only when execution libraries exploit the resulting indices and blocks\cite{sparsegpt2023,wanda2023}. EC-SpMV couples block extraction, index compression, and GPU kernels for sparse LLMs\cite{ecspmv2025}. MACKO co-designs a format and SpMV kernel for the 30--90\% sparsity regime\cite{macko2025}. SPDP unifies static sparsity, activation-adaptive skipping, and separate prefill/decode kernels\cite{kim2026spdp}\cite{ecspmv2025}.
+\section{Recent Methods and Cross-Method Comparison}
+\begin{table}[t]
+\centering\small
+\caption{Representative sparse matrix methods from the last two years. Speedups retain each paper’s hardware, matrix set, and baseline and must not be ranked across rows.}
+\label{tab:recent}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.12\linewidth}p{0.20\linewidth}p{0.40\linewidth}@{}}
+\toprule
+Method & Year & Operation/platform & Mechanism and evidence boundary\\
+\midrule
+Acc-SpMM & 2025 & SpMM / GPU TC & Data-affinity reordering, compressed storage, and adaptive load balance, with mean and maximum speedups over cuSPARSE\cite{zhao2025accspmm}\\
+cuTeSpMM & 2025 & SpMM / GPU TC & Defines TCU-synergy to separate matrices that benefit from explicit zero filling from low-synergy cases\cite{xiang2025cutespmm}\\
+MACKO & 2025 & SpMV / sparse LLM & Co-designs a format and kernel for low sparsity, tying storage and inference claims to the same pruned model\cite{macko2025}\\
+AsyncSparse & 2026 & SpMM / async GPU & Uses TMA, warp specialization, WCSR/BCSR, and WGMMA to expose asynchronous movement as a kernel variable\cite{liu2026asyncsparse}\\
+SPDP & 2026 & SpMV+SpMM / LLM & Unifies static unstructured and activation-adaptive dynamic sparsity with separate prefill/decode kernels\cite{kim2026spdp}\\
+Occamy & 2025 & SpMM/SpMSpM / RISC-V & streaming units, indirect address generation, and index comparison in a silicon-proven chiplet system\cite{scheffler2025occamy}\\
+SpComm3D & 2024 & SDDMM/SpMM / distributed & treats sparse-aware communication as a first-class 3D partitioning problem\cite{spcomm3d2024}\\
+SSpMM & 2025 & SpMM / multi-generation GPU TC & Sparse Vector Compression and transpose mapping target portability across Tensor Core generations\cite{xue2025sspmm}\\
+Voltrix & 2025 & SpMM / Hopper & bit-wise compression, TMA, warp-specialized producer-consumer scheduling, and I/O-balanced partitioning\cite{xia2025voltrix}\\
+Moderate Sparse LLM & 2026 & SpMM / GPU & three-layer weight format with Sparse-TC/CUDA-Core cooperation at roughly 50% sparsity\cite{lu2026moderate}\\
+\end{tabular}
+\end{table}
+
+\section{Evaluation and Evidence}
+\begin{table}[t]
+\centering\small
+\caption{A reproducible evaluation protocol.}
+\label{tab:eval}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Layer & Variables to report\\
+\midrule
+Matrix & source, shape, nnz, row-length distribution, ordering, precision\\
+Format & bytes, index width, padding, conversion algorithm and time, preprocessing\\
+Kernel & time, effective bandwidth, FLOP/s, mapping, reduction, fusion\\
+System & end-to-end iterations, repetition count, synchronization, communication, memory, energy\\
+Comparison & hardware, compiler/library versions, baselines, repetitions, variance\\
+\bottomrule
+\end{tabularx}
+\end{table}
+We define four evidence levels. Level 1 is an end-to-end comparison on the same matrix, hardware, and precision. Level 2 includes conversion and preprocessing. Level 3 compares steady-state kernels. Level 4 is a theoretical or cross-dataset normalization. Cross-paper speedups are level-4 evidence. Figure~\ref{fig:evidence} shows why a reported 2.6x can mean an average, a maximum, or a different baseline.
+\begin{figure}[t]\centering\includegraphics[width=0.92\linewidth]{evidence.png}\caption{Evidence boundaries for reported numbers. The normalized values are an illustrative compilation of claims from abstracts or result sections, not a unified benchmark.}\label{fig:evidence}\end{figure}
+\section{Open Problems}
+Dynamic format selection lacks stable cost models. Matrix structure changes across batches, graph samples, and model layers, so offline reordering must be optimized jointly with latency. Unstructured sparsity remains awkward for Tensor Cores: block extraction reduces index cost but can add padding. Compilers need to search symbolic phases, conversion, and fusion together. Multi-GPU SpTRSV and SpGEMM require communication-aware abstractions. Sparse LLMs couple pattern, precision, context dimension, 2:4 metadata, and activation layout, so single-matrix benchmarks are insufficient for service throughput. Prefill is closer to reusable SpMM, whereas batch-one decode is closer to indirect SpMV/SpMSpV. Sparse gains must therefore be checked against quality, metadata traffic, tokens/s, and end-to-end latency. Energy and memory capacity should be first-class metrics because index traffic can dominate DRAM.
+\section{Conclusion}
+Sparse matrix computation has evolved from skipping zeros to co-encoding irregularity. Formats compress structure and expose it to hardware, kernels map rows, blocks, merges, and reductions to parallel execution, compilers make representations and schedules composable, and accelerators specialize common dataflows. Recent GPU and sparse-LLM work shows that preprocessing, conversion, synchronization, and reuse determine system gains. LLM inference must also model prefill and decode separately, evaluating SpMM, SpMV/SpMSpV, index decoding, and low-bit fusion rather than equating parameter compression with tokens/s. A credible result must state what the matrix is, how its format was obtained, how the kernel executes, and who pays the end-to-end cost.
+\bibliographystyle{plain}\bibliography{library}\end{document}
+
+
