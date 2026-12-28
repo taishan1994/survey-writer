@@ -1,0 +1,93 @@
+<div align="center">
+
+# Awesome GPU Kernel Generation
+
+**深度学习 GPU 内核生成综述**<br>
+*Generating GPU Kernels for Deep Learning · A Survey of Search, Learning and Agents*
+
+[![中文论文](https://img.shields.io/badge/中文综述-75_页-126D72?style=flat-square)](paper/zh.pdf)
+[![English paper](https://img.shields.io/badge/English_PDF-84_pages-2555A3?style=flat-square)](paper/en.pdf)
+[![BibTeX](https://img.shields.io/badge/BibTeX-268_references-6F429B?style=flat-square)](paper/library.bib)
+
+[下载中文 PDF](https://raw.githubusercontent.com/taishan1994/survey-writer/main/examples/kernel/paper/zh.pdf) · [Download English PDF](https://raw.githubusercontent.com/taishan1994/survey-writer/main/examples/kernel/paper/en.pdf)
+
+[中文图册](paper/Survey-Figures-zh.pdf) · [English figures](paper/Survey-Figures-en.pdf) · [技术演进图](paper/tree.pdf) · [机构与版本索引](paper/papers.csv) · [复算示例](#replay)
+
+</div>
+
+> 一个内核跑得更快，怎样判断是训练、搜索、性能反馈，还是同伴的修改起了作用？这份清单从 268 项参考文献中选出每个方向的入门读物，再用同题对照和公开记录追查这些解释。
+
+**文献截至 2026-12-26** · NeurIPS 预印本样式 · 23 幅图 · 38 张表 · 未投稿。文献按一个主要阅读方向归档，含编译、评测和统计背景。日期取首次公开月或出版时间，链接指向综述实际引用的版本。点击论文标题看摘要或出版页，点击 PDF 看全文。
+
+## Contents
+
+- [阅读路线 · Start here](#start)
+- [分类与时间图 · Research maps](#maps)
+{{CONTENTS}}
+- [数据与复算 · Datasets and replay](#replay)
+- [补充与勘误 · Contributing](#contributing)
+
+<a id="start"></a>
+
+## Start here · 阅读路线
+
+| 想回答的问题 | 对应章节 | 看什么证据 |
+|---|---|---|
+| 训练轨迹真的拿到了剖析数据吗？ | §5.2 · 中文第 9 页 / English p. 10 | KernelMosaic 的请求、返回、实际新增的读数和后续编辑。 |
+| 搜索了十轮，最终交付哪一次？ | §6.4 · 第 20 页 / p. 23 | 固定生成记录，分别计分预算内最优、最后通过和最后提交。 |
+| 谁先发现问题，谁完成了修复？ | §7.7 · 第 32 页 / p. 36 | EAT 的消息到达、源码变更、失败重试与验收顺序。 |
+| 写出计划后，代码是否照做？ | §7.8 · 第 35 页 / p. 40 | QiMeng-KernelAgent 的计划表示、性能分析与实现对齐消融。 |
+
+**QiMeng 系列怎么读？** [QiMeng-Kernel](https://arxiv.org/abs/2511.20100v1) 区分高层策略和代码实现。[QiMeng-KernelAgent](https://arxiv.org/abs/2612.18369v2) 进一步研究反馈如何约束下一次修改。在 A800 上，[表 4](https://arxiv.org/pdf/2612.18369v2#page=6) 中统一使用语言模型评审时，PlanDSL 与自然语言计划分别达到 2.92× 和 2.60×，正确率均为 90%。改用专用分析器 FPA 后为 5.24×、100%。直接比较 5.24× 与 2.60× 会同时改变表示和反馈。固定计划后，[表 34](https://arxiv.org/pdf/2612.18369v2#page=52) 中去掉对齐审查和去掉性能剖析分别得到 1.36× 和 4.13×，两项均以 FlashInfer 为参照。
+
+<a id="maps"></a>
+
+## Research maps · 分类与时间图
+
+| [方法分类 · Taxonomy](paper/taxonomy.pdf) | [技术演进 · Timeline](paper/tree.pdf) |
+|:---:|:---:|
+| [![六个研究维度](paper/taxonomy-preview.png)](paper/taxonomy.pdf) | [![四条路线与技术复用](paper/tree-preview.png)](paper/tree.pdf) |
+| [六个研究维度，66 个论文示例](paper/figure1-2-affiliations.csv) | 98 篇论文与 1 个软件项目，29 条有依据的连线 |
+
+在 PDF 中点击节点可打开来源。时间自下向上，颜色区分方向。箭头区分方法、数据、验证组件与思路借鉴。相近的题名或共同作者不足以证明技术继承。[逐条证据与页码](paper/figure3-evidence.md) · [论文、机构与标识来源](paper/figure3-affiliations.csv) · [OpenEvolve 软件](https://github.com/algorithmicsuperintelligence/openevolve)
+
+{{PAPERS}}
+<a id="replay"></a>
+
+## Datasets and replay · 数据与复算
+
+- [KernelMosaic](https://huggingface.co/datasets/Miaow-Lab/KernelMosaic/tree/a61c8763df2e9b3d649b95fbd1ebec412c010330) — 训练示范与工具返回。
+- [KernelBench samples](https://huggingface.co/datasets/ScalingIntelligence/kernelbench-samples/tree/b32b70bf2d84c7395a94a214e83183152233f298/iterative_refinement) — 三种反馈配置下的迭代记录。
+- [EAT evolution traces](https://huggingface.co/datasets/eva98/eat-evolution-traces/tree/c035cde89336b7cf82df03cc99046153907ec099) — 团队协作、服务优化与验收轨迹。
+- [KernelBenchX](https://huggingface.co/datasets/BonnieWang/KernelBenchX/tree/ca316db00c738ca786757e516d11f8e4de5e296f) — 跨设备回放与配对比较。
+
+### 交付规则会改变哪一组领先吗？
+
+固定 743 个模型与题目组合，涉及 250 道不同的题。E、P 都有执行反馈，P 还可在通过检查后的下一轮看到性能剖析。两组都完成了十轮调用。达标要求通过检查，且记录的内核运行时间为正、严格短于 PyTorch eager。
+
+|交付规则|E / P 达标组合数|组合净差 P − E|E / P 覆盖题数|按题净差|
+|---|---:|---:|---:|---:|
+|十轮内至少一次达标|150 / 166|+16|121 / 132|+11|
+|最后通过检查的程序达标|95 / 105|+10|77 / 88|+11|
+|只计第十次提交|50 / 43|−7|41 / 39|−2|
+
+按题去重时只要一个模型达标就计一题。调换交付规则改变了排名，这项复算不能估计剖析的因果效应。我们没有重新训练模型或测量 GPU 时间。
+
+[汇总表](counts.csv) · [绘图数据](figure.json) · [复算脚本](replay.py)
+
+```sh
+python examples/kernel/replay.py
+python skills/survey-writer/scripts/illustrate.py plot examples/kernel/figure.json work/kernel --intent "P minus E by delivery rule"
+```
+
+第一条命令复算汇总表净差。若有原综述的逐轮衍生表，可为 replay.py 加上 feedback-turns.csv 的路径，重新统计各任务并与汇总表比对。绘图依赖见[安装说明](../../README.md)。
+
+<a id="contributing"></a>
+
+## Contributing · 补充与勘误
+
+在 [Issues](https://github.com/taishan1994/survey-writer/issues) 提供论文链接、使用版本、拟归类方向和具体理由。补技术继承关系时，请附上后作中明确说明复用的段落、页码或代码位置。截止日之后的工作留待下一版，避免与当前 PDF 的书目混淆。
+
+维护者修改 [index.md.in](index.md.in) 与 [build_index.py](build_index.py)，用 `python examples/kernel/build_index.py` 重建清单。以 [papers.csv](paper/papers.csv) 和 [library.bib](paper/library.bib) 核对引用与版本。
+
+[↑ Contents](#contents)
