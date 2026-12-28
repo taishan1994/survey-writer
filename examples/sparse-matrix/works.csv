@@ -73,4 +73,11 @@ squeezeattention2025,SQUEEZEATTENTION: 2D Management of KV-Cache in LLM Inferenc
 selfindexkv2026,Self-Indexing KVCache: Predicting Sparse Attention from Compressed Keys,https://arxiv.org/abs/2603.14224,bibliography,include,included in survey scope
 alanova2026nmactivation,Motivating Next-Gen Accelerators with Flexible N:M Activation Sparsity via Benchmarking Lightweight Post-Training Sparsification Approaches,https://aclanthology.org/2026.acl-industry.17/,bibliography,include,included in survey scope
 venom2026,To 2:4 Sparsity and Beyond: Neuron-level Activation Function to Accelerate LLM Pre-Training,https://arxiv.org/abs/2602.06183,bibliography,include,included in survey scope
+sparseinfer2026,SparseInfer: Accelerating Large Language Model Inference with Semantics-Inspired Adaptive Sparse Activation,https://proceedings.mlr.press/v306/wang26hn.html,bibliography,include,included in survey scope
+spin2026,Unifying Sparse Attention with Hierarchical Memory for Scalable Long-Context LLM Serving,https://arxiv.org/abs/2604.26837,bibliography,include,included in survey scope
+hisparse2026,HiSparse: Scaling Sparse-Attention Decoding with Hierarchical KV Cache Management,https://arxiv.org/abs/2608.07009,bibliography,include,included in survey scope
+echo2026,ECHO: Efficient KV Cache Offloading with Lossless Prefetching for Serving Native Sparse Attention LLMs,https://www.usenix.org/system/files/osdi26-full-proceedings-interior.pdf,bibliography,include,included in survey scope
+sparseengine2026,SparseEngine: Sparse-First Inference Engine,https://arxiv.org/abs/2609.39068,bibliography,include,included in survey scope
+sieve2026,Sieve: Adaptive Late Materialization of FP8 KV for Sparse-Attention Prefill,https://arxiv.org/abs/2612.11674,bibliography,include,included in survey scope
+xmsparse2026,XM-Sparse: High-Throughput Sparse-Attention LLM Serving over Scale-up Memory Pools,https://arxiv.org/abs/2611.22280,bibliography,include,included in survey scope
 alphasparsetensor2025,AlphaSparseTensor: Discovering Faster Sparse Matrix Multiplication Algorithms on GPUs for LLM Inference,https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/,bibliography,include,included in survey scope

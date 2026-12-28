@@ -138,10 +138,10 @@ EC-SpMV 用分层块提取和 EC-CSR delta indexing 处理 decoder 的 batch-one
 \subsection{量化、激活稀疏与硬件稀疏指令}
 图~\ref{fig:timeline} 中的 LLM 分支还应包含一种边界情况。VR-SparseQuant 和 AWSLQ 不把 2:4 模式简单理解成“删掉一半值”，而是将 2:4 metadata 用作每个 token 的位置选择器。前者使用两个带不同尺度的 FP4 activation streams，后者使用多个 residual rungs，并让同一个 weight tile 被重复利用。它们的核心算子仍是稀疏 GEMM，区别在于稀疏结构来自激活量化和精度分配，而不是离线权重剪枝。因而评测必须把在线量化、scale 计算、metadata 搬运和共享权重加载计入端到端 latency。作为反例，近期的 2:4 与量化比较研究指出，在更低精度已经可用时，额外加入 2:4 可能同时损失精度和速度，直到硬件精度成为瓶颈后才重新获得线性层收益\cite{semi2four2026}。因此本综述将 2:4 activation sparsity、V:N:M、Sparse FP8 Llama、N:M 量化协同和 KV cache 稀疏也纳入“硬件稀疏指令运算”范围。前者利用 Squared-ReLU 等激活产生的 2:4 模式并在 H100 上执行 sparse FP8 GEMM\cite{activation24sparsity2025}，V:N:M 研究则讨论如何超越固定 2:4 比例但保持 GPU 可执行性\cite{vnm2024}。Sparse Llama FP8 将 2:4 权重和 FP8 结合到 Hopper CUTLASS kernel 中\cite{sparsefp8llama2024}，MUSTAFAR 则用 bitmap 格式和稀疏 attention kernel 直接计算压缩 KV cache\cite{mustafar2025}。 Coruscant 进一步把 bitmap 解码器放入 Sparse Tensor Core，使非结构化权重可以直接进入稀疏 MMA，而不必先恢复为稠密 tile\cite{coruscant2025}。SlideSparse 则把 6:8 等较温和的结构稀疏通过滑动窗口无损分解为多个 2:4 窗口，以复用既有 Sparse Tensor Core 指令，说明“能否调用指令”本身也可以由软件变换决定\cite{slidesparse2026}。Meta 的 Venom 路线进一步把激活侧的 v:n:m 模式与 2:4 权重结合，并用稀疏训练步与末期稠密恢复平衡质量和速度，报告 1.4--1.7 倍预训练端到端加速；它说明稀疏指令优化也可以从推理 kernel 反向影响训练配方\cite{venom2026}。
 
- R-Sparse 则沿秩方向选择激活通道和奇异值分量，在无需持续训练的条件下实现 50\% 模型稀疏，并报告定制 kernel 带来的端到端收益\cite{rsparse2025}。ShadowKV 把低秩 Key 缓存和卸载后的 Value 缓存组合起来，再在线重建最小稀疏 KV 对，代表沿上下文和缓存表示共同稀疏化的路径\cite{shadowkv2025}。SQUEEZEATTENTION 将 KV-cache 看成“层×序列”的二维预算，在在线估计层重要性后为不同层分配不同的 token 预算，从而把层间不均匀性纳入稀疏 attention 的执行计划\cite{squeezeattention2025}。Self-Indexing KVCache 则让压缩 Key 的 1-bit 符号码同时充当检索索引，在压缩域完成近似 top-k，避免额外索引结构和解压后再计算的开销\cite{selfindexkv2026}。AlphaSparseTensor 进一步把稀疏矩阵算法发现、零块检测、层次 tiling、内存计算流水线和布局变换放入自动 SpMM 框架，并直接面向 LLM 推理\cite{alphasparsetensor2025}。因此，近年的“稀疏矩阵运算”已经同时包含激活通道、权重块、KV 缓存、压缩域检索和自动发现的执行计划。
+ R-Sparse 则沿秩方向选择激活通道和奇异值分量，在无需持续训练的条件下实现 50\% 模型稀疏，并报告定制 kernel 带来的端到端收益\cite{rsparse2025}。ShadowKV 把低秩 Key 缓存和卸载后的 Value 缓存组合起来，再在线重建最小稀疏 KV 对，代表沿上下文和缓存表示共同稀疏化的路径\cite{shadowkv2025}。SQUEEZEATTENTION 将 KV-cache 看成“层×序列”的二维预算，在在线估计层重要性后为不同层分配不同的 token 预算，从而把层间不均匀性纳入稀疏 attention 的执行计划\cite{squeezeattention2025}。Self-Indexing KVCache 则让压缩 Key 的 1-bit 符号码同时充当检索索引，在压缩域完成近似 top-k，避免额外索引结构和解压后再计算的开销\cite{selfindexkv2026}。AlphaSparseTensor 进一步把稀疏矩阵算法发现、零块检测、层次 tiling、内存计算流水线和布局变换放入自动 SpMM 框架，并直接面向 LLM 推理\cite{alphasparsetensor2025}。因此，近年的“稀疏矩阵运算”已经同时包含激活通道、权重块、KV 缓存、压缩域检索和自动发现的执行计划。SparseInfer 把激活稀疏的选择从 token 级打分提升到句子级语义预测，在预填充阶段确定核心神经元并在编码阶段复用，报告最高 10.33 倍加速\cite{sparseinfer2026}。这条路线与 R-Sparse 的秩感知选择互补，前者利用语义稳定性，后者利用矩阵低秩结构。
 
 \subsection{上下文维度的推理时稀疏}
-权重稀疏之外，长上下文 decode 还可以沿序列维度跳过大部分 attention interaction。SQUEEZEATTENTION 的二维预算和 Self-Indexing KVCache 的压缩域检索分别代表“预算分配”和“索引即表示”两条路径\cite{squeezeattention2025,selfindexkv2026}。Inference Time Context Sparsity 在 20 个模型、五个模型族上研究了推理时上下文稀疏，并报告了在 H100 上稀疏 decode kernel 相对 FlashInfer 的最高 10 倍加速；这类结果必须与上下文召回、长程推理和 agentic coding 质量一起解释\cite{joshi2026contextsparsity}。RIS-Kernel 进一步把随机几何采样组织成不改权重的模型无关引擎，目标是把长上下文 attention 从二次交互改成近似 $O(N\log N)$，但其 CPU 实验和边际显著性意味着它目前更适合作为算法与系统边界案例，而不是成熟 GPU kernel 基线\cite{santos2026riskernel}。Fused3S 则把 sparse attention 的 SDDMM、softmax 和 SpMM 三个阶段融合到 Tensor Core 路径，说明上下文稀疏的主要问题不仅是减少边数，还包括跨阶段的数据搬运\cite{zhang2025fused3s}。
+权重稀疏之外，长上下文 decode 还可以沿序列维度跳过大部分 attention interaction。SQUEEZEATTENTION 的二维预算和 Self-Indexing KVCache 的压缩域检索分别代表“预算分配”和“索引即表示”两条路径\cite{squeezeattention2025,selfindexkv2026}。Inference Time Context Sparsity 在 20 个模型、五个模型族上研究了推理时上下文稀疏，并报告了在 H100 上稀疏 decode kernel 相对 FlashInfer 的最高 10 倍加速；这类结果必须与上下文召回、长程推理和 agentic coding 质量一起解释\cite{joshi2026contextsparsity}。RIS-Kernel 进一步把随机几何采样组织成不改权重的模型无关引擎，目标是把长上下文 attention 从二次交互改成近似 $O(N\log N)$，但其 CPU 实验和边际显著性意味着它目前更适合作为算法与系统边界案例，而不是成熟 GPU kernel 基线\cite{santos2026riskernel}。Fused3S 则把 sparse attention 的 SDDMM、softmax 和 SpMM 三个阶段融合到 Tensor Core 路径，说明上下文稀疏的主要问题不仅是减少边数，还包括跨阶段的数据搬运\cite{zhang2025fused3s}。 SPIN 把不同粒度的稀疏 attention 映射到统一的 page-based KV substrate，并用 locality-aware cache manager 和两级 metadata 组织 GPU--CPU 层次存储，报告相对原始稀疏实现 1.66--5.66 倍端到端吞吐提升\cite{spin2026}。HiSparse 则保持完整 KV 历史在主机内存中，用固定大小 GPU cache、融合 CUDA kernel、LRU 命中解析和跨层预取支撑 DSA、NSA 与 Quest，强调“只改变 KV 放置”而保持模型输出不变\cite{hisparse2026}。ECHO 进一步把无损的层内/层间预取与 GPU graph-friendly cache manager 融合，服务原生稀疏 attention 模型\cite{echo2026}。SparseEngine 将这些策略抽象成 sparse-first 生命周期接口，支持多种 KV 表示、Chain Cache 和 prefix-cache pruning，说明稀疏 kernel 之外还需要统一的服务运行时\cite{sparseengine2026}。对 agentic prefill，Sieve 根据每个请求的选择并在 persistent attention kernel 内做 FP8 到 BF16 的 late materialization，避免把整个长上下文先转换\cite{sieve2026}。
 
 \subsection{LLM 专用方法比较}
 \begin{table}[t]
@@ -175,6 +175,12 @@ SlideSparse & prefill/decode & 2:4 sparse GEMM & 滑动窗口把 6:8 等模式�
 R-Sparse & prefill/decode & activation-sparse SpMM & 秩感知选择激活通道与奇异值分量，50\% 模型稀疏并配合定制 kernel\cite{rsparse2025}\\
 ShadowKV & long-context decode & sparse attention/KV & 低秩 Key、卸载 Value 和在线最小 KV 重建，重点是缓存容量与吞吐\cite{shadowkv2025}\\
 AlphaSparseTensor & prefill/decode & SpMM & 自动发现零块、层次 tiling、布局变换与流水线，面向 LLM 稀疏矩阵乘法\cite{alphasparsetensor2025}\\
+SparseInfer & prefill/decode & activation-sparse SpMM & 句子级语义预测核心神经元，预填充确定后在编码阶段复用\cite{sparseinfer2026}\\
+SPIN & long-context decode & sparse attention/KV & page-based KV substrate、分层 cache manager 和两级 metadata\cite{spin2026}\\
+HiSparse & long-context decode & sparse attention/KV & 主机完整 KV、固定 GPU cache、融合命中/替换/搬运 kernel 和跨层预取\cite{hisparse2026}\\
+ECHO & long-context decode & sparse attention/KV & graph-friendly cache manager 与无损 intra/inter-query prefetch\cite{echo2026}\\
+SparseEngine & agentic serving & sparse attention/KV & sparse-first 生命周期接口、Chain Cache 与 prefix-cache pruning\cite{sparseengine2026}\\
+Sieve & agentic prefill & sparse attention/KV & 按请求选择 FP8 KV 的 union，并在 attention kernel 内延迟转换到 BF16\cite{sieve2026}\\
 SQUEEZEATTENTION & long-context decode & sparse attention/KV & 按层重要性动态分配 KV token 预算，联合层维和序列维压缩\cite{squeezeattention2025}\\
 Self-Indexing KVCache & long-context decode & sparse attention/KV & 1-bit 压缩 Key 同时作为检索索引，在压缩域近似 top-k\cite{selfindexkv2026}\\
 Venom & prefill/training & v:n:m sparse GEMM & 激活 v:n:m 与 2:4 权重协同，稀疏训练步和末期稠密恢复共同控制质量\cite{venom2026}\\
@@ -213,6 +219,13 @@ SparseZETA & 2026 & SpMV / GPU & 行为克隆预测压缩、分块、映射和�
 R-Sparse & 2025 & activation-sparse SpMM / LLM & 秩感知激活稀疏与定制 kernel，在 50\% 模型稀疏下报告 43\% 端到端效率提升\cite{rsparse2025}\\
 ShadowKV & 2025 & sparse attention / LLM & 低秩 Key、卸载 Value 和在线稀疏 KV 重建，面向长上下文吞吐\cite{shadowkv2025}\\
 AlphaSparseTensor & 2025 & SpMM / GPU LLM & 自动发现稀疏算法，结合零块检测、层次 tiling 与内存计算流水线\cite{alphasparsetensor2025}\\
+SparseInfer & 2026 & activation-sparse SpMM / LLM & 句子级语义预测核心神经元，在预填充阶段确定并在编码阶段复用\cite{sparseinfer2026}\\
+SPIN & 2026 & sparse attention / serving & 统一 page-based KV 表示、局部性感知缓存和两级 metadata\cite{spin2026}\\
+HiSparse & 2026 & sparse attention / serving & 层次 KV 管理、融合 CUDA cache-resolution kernel 与跨层预取\cite{hisparse2026}\\
+ECHO & 2026 & sparse attention / serving & GPU graph-friendly offload、无损预取和融合 recall-attention pipeline\cite{echo2026}\\
+SparseEngine & 2026 & sparse serving runtime & 统一多种 KV 稀疏方法的生命周期和跨请求状态管理\cite{sparseengine2026}\\
+Sieve & 2026 & sparse attention / prefill & FP8 KV 的按请求 late materialization，在 attention kernel 中转成 BF16\cite{sieve2026}\\
+XM-Sparse & 2026 & sparse attention / serving & scale-up memory 上同时卸载 KV 与 K-index，当前为匿名在审稿版本\cite{xmsparse2026}\\
 SQUEEZEATTENTION & 2025 & sparse attention / LLM & 通过层重要性把 KV-cache 预算从一维 token 选择扩展到层×序列二维分配\cite{squeezeattention2025}\\
 Self-Indexing KVCache & 2026 & sparse attention / LLM & 让 1-bit 压缩 Key 兼任索引，在压缩域完成 token 检索并配套 CUDA kernel\cite{selfindexkv2026}\\
 Venom & 2026 & v:n:m sparse GEMM / LLM & 激活 v:n:m 与 2:4 权重结合，报告稀疏训练与推理路径的端到端收益\cite{venom2026}\\

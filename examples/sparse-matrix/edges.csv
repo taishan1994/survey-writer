@@ -11,3 +11,10 @@ sparsegpt2023,rsparse2025,idea,weight/activation sparsity evolution,zh.tex:139-1
 wanda2023,rsparse2025,idea,weight/activation sparsity evolution,zh.tex:139-145,see zh.tex evidence
 squeezeattention2025,selfindexkv2026,idea,KV budget to indexing,zh.tex:139-145,see zh.tex evidence
 activation24sparsity2025,venom2026,idea,activation hardware path,zh.tex:139-145,see zh.tex evidence
+shadowkv2025,hisparse2026,idea,sparse KV management,zh.tex:141-146,see official paper page
+squeezeattention2025,spin2026,idea,layer-aware KV budget,zh.tex:141-146,see official paper page
+spin2026,hisparse2026,idea,hierarchical KV serving,zh.tex:141-146,see official paper page
+echo2026,hisparse2026,idea,cache offload and prefetch,zh.tex:141-146,see official paper page
+sparseinfer2026,sparseengine2026,idea,adaptive sparse serving,zh.tex:141-146,see official paper page
+sparseengine2026,sieve2026,idea,runtime-aware sparse prefill,zh.tex:141-146,see official paper page
+
