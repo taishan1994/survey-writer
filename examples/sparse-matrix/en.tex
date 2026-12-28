@@ -1,10 +1,10 @@
 \documentclass{article}
-\IfFileExists{neurips_2026.sty}{\usepackage[preprint,nonatbib]{neurips_2026}}{\usepackage[margin=0.8in]{geometry}}
+\usepackage[preprint,nonatbib]{neurips_2026}
 \usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx}
 \IfFileExists{nameref.sty}{\usepackage[unicode,colorlinks,allcolors=blue]{hyperref}}{\usepackage{url}}
 \graphicspath{{figures/}}\setlength{\emergencystretch}{2em}
-\title{Sparse Matrix Computation for LLM Inference: Formats, Kernels, Hardware, and Adaptive Systems}
-\author{Survey draft}\date{}
+\title{Sparse Matrix Computation for LLM Inference\\From Sparse Attention, KV Cache to Activation Sparsity}
+\author{Survey preprint\\December 2026}\date{}
 \begin{document}\maketitle
 \begin{abstract}
 Sparse matrix computation is a systems co-design problem. This survey centers on sparse linear layers in LLM inference, with scientific computing, graph learning, and sparse attention as contrasts. Skipping zeros is only the first step; irregular indices, load imbalance, low arithmetic intensity, format conversion, synchronization, and output assembly determine whether a local kernel speedup survives end to end. This survey organizes SpMV, SpMM, SpGEMM, SDDMM, and SpTRSV around five coupled layers: representation, kernel mapping, hardware, compiler, and workload. We review CSR, COO, ELL, SELL-C-$\sigma$, CSR5, block formats, compressed indices, row/warp/merge/tile/hash mappings, Tensor Core kernels, TACO, the MLIR sparse tensor dialect, SparseTIR, and sparse accelerators including SpArch, SIGMA, Gamma, and Flexagon. SparseZETA reformulates SpMV autotuning as behavior cloning with self-training, predicting compression, blocking, mapping, and reduction actions with lightweight inference rather than exhaustive search\cite{sparsezeta2026}. We propose an evidence hierarchy that reports kernel time separately from conversion, preprocessing, synchronization, communication, and repeated end-to-end execution. The synthesis yields three conclusions. First, a sparse format is not a static choice independent of scheduling; matrix structure and target hardware jointly determine the useful representation. Second, SpMM and SpGEMM increasingly bottleneck on partial-sum merge, index traffic, and output locality rather than multiply units. Third, sparse LLMs and graph workloads turn sparsity into a dynamic systems problem in which pattern changes, precision, and preprocessing must be optimized together. Reported speedups are retained within their original experimental boundaries and are not treated as a unified benchmark.

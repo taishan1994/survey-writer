@@ -1,16 +1,16 @@
 \documentclass{article}
-\IfFileExists{neurips_2026.sty}{\usepackage[preprint,nonatbib]{neurips_2026}}{\usepackage[margin=0.8in]{geometry}}
+\usepackage[preprint,nonatbib]{neurips_2026}
 \usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx,multirow,array}
 \usepackage{xeCJK,etoolbox}
 \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
 \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
 \setCJKmonofont{FandolFang-Regular.otf}
-\renewcommand{\abstractname}{摘要}\renewcommand{\refname}{参考文献}\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}\renewcommand{\refname}{参考文献}\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\AtBeginDocument{\renewcommand{\abstractname}{摘要}}
 \IfFileExists{nameref.sty}{\usepackage[unicode,colorlinks,allcolors=blue]{hyperref}}{\usepackage{url}}
 \graphicspath{{figures/}}
 \setlength{\emergencystretch}{2em}
-\title{稀疏矩阵运算在大语言模型推理中的使用综述：格式、内核、硬件与自适应系统}
-\author{Survey draft}
+\title{稀疏矩阵运算在大语言模型推理中的使用综述\\从稀疏注意力、KV Cache 到激活稀疏}
+\author{综述预印本\\2026 年 12 月}
 \date{}
 \begin{document}
 \maketitle

@@ -5,8 +5,8 @@
 **稀疏矩阵运算在大语言模型推理中的使用综述**<br>
 *Sparse Matrix Computation in LLM Inference · Formats, Kernels, Hardware, and Adaptive Systems*
 
-[![中文论文](https://img.shields.io/badge/中文综述-16_页-126D72?style=flat-square)](zh.pdf)
-[![English paper](https://img.shields.io/badge/English_PDF-15_pages-2555A3?style=flat-square)](en.pdf)
+[![中文论文](https://img.shields.io/badge/中文综述-17_页-126D72?style=flat-square)](zh.pdf)
+[![English paper](https://img.shields.io/badge/English_PDF-17_pages-2555A3?style=flat-square)](en.pdf)
 [![BibTeX](https://img.shields.io/badge/BibTeX-91_references-6F429B?style=flat-square)](library.bib)
 [![PaperBanana figures](https://img.shields.io/badge/Figures-PaperBanana-8A5CF6?style=flat-square)](figures/)
 
