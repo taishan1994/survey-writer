@@ -54,7 +54,7 @@
 
 | [方法分类 · Taxonomy](paper/taxonomy.pdf) | [技术演进 · Timeline](paper/tree.pdf) |
 |:---:|:---:|
-| [![六个研究维度](paper/taxonomy-preview.png)](paper/taxonomy.pdf) | [![四条路线与技术复用](paper/tree-preview.png)](paper/tree.pdf) |
+| [![六个研究维度](https://raw.githubusercontent.com/taishan1994/survey-writer/main/examples/kernel/paper/taxonomy-preview.png)](paper/taxonomy.pdf) | [![四条路线与技术复用](https://raw.githubusercontent.com/taishan1994/survey-writer/main/examples/kernel/paper/tree-preview.png)](paper/tree.pdf) |
 | [六个研究维度，66 个论文示例](paper/figure1-2-affiliations.csv) | 98 篇论文与 1 个软件项目，29 条有依据的连线 |
 
 在 PDF 中点击节点可打开来源。时间自下向上，颜色区分方向。箭头区分方法、数据、验证组件与思路借鉴。相近的题名或共同作者不足以证明技术继承。[逐条证据与页码](paper/figure3-evidence.md) · [论文、机构与标识来源](paper/figure3-affiliations.csv) · [OpenEvolve 软件](https://github.com/algorithmicsuperintelligence/openevolve)
@@ -501,3 +501,4 @@ python skills/survey-writer/scripts/illustrate.py plot examples/kernel/figure.js
 维护者修改 [index.md.in](index.md.in) 与 [build_index.py](build_index.py)，用 `python examples/kernel/build_index.py` 重建清单。以 [papers.csv](paper/papers.csv) 和 [library.bib](paper/library.bib) 核对引用与版本。
 
 [↑ Contents](#contents)
+
