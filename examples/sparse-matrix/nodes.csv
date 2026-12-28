@@ -1,1 +1,4 @@
 key,branch,month,date_source,affiliation,affiliation_source,logo_source
+rsparse2025,LLM inference,2025-05,ICLR proceedings,public author list,official page,none
+shadowkv2025,LLM inference,2025-07,PMLR,public author list,official page,none
+sparseditto2026,agentic kernels,2026-08,arXiv,public author list,arXiv,none

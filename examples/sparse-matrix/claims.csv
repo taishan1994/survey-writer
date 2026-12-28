@@ -1,1 +1,4 @@
 id,kind,keys,locator,unit,claim,limit
+C1,inference,saad2003iterative|buluc2012parallel,zh.tex:22-24,none,sparse execution is dominated by index traffic and reduction as well as arithmetic,operator and hardware dependent
+C2,inference,rsparse2025|shadowkv2025,zh.tex:141,none,LLM sparsity spans activation channels and KV cache representations,reported results retain original hardware and workload
+C3,inference,sparseditto2026|sparsezeta2026,zh.tex:124,none,automatic systems combine structure analysis planning coding and measurement,not a unified benchmark

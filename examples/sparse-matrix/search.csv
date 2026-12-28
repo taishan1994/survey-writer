@@ -1,1 +1,4 @@
 date,database,query,screening
+2026-12-28,arXiv,LLM sparse inference kernel 2:4 KV cache,primary source or official venue page
+2026-12-28,Proceedings,SpMV SpMM sparse compiler autotuning,primary proceedings and artifact pages
+2026-12-28,Official pages,hardware sparse instruction N:M FP4 FP8,include only executable sparse paths

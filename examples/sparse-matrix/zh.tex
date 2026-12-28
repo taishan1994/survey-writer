@@ -105,7 +105,7 @@ CPU 侧的核心矛盾是向量宽度和非零位置的不匹配。SELL-C-$\sigm
 GPU SpMV 常见映射包括 one-thread-per-row、one-warp-per-row、CTA-per-row 和 merge-based。Bell 与 Garland 的工作建立了 throughput-oriented SpMV 基线\cite{bell2009spmv}。当行长分布重尾时，one-warp-per-row 可以降低线程间分支，而 merge-based 方法把非零元素和输出位置合并成规则的工作队列\cite{merrill2016merge}。HBP 使用哈希变换近似重排，将相似负载聚合到二维分区中，并报告在 Orin 与 RTX 4090 上的预处理和 SpMV 加速\cite{yan2025hbp}。它代表了从静态格式到轻量级重排的趋势，但收益依赖矩阵结构和重复次数。
 
 \subsection{SpMM、SpGEMM 与 Tensor Core}
-SpMM 的 $k$ 列稠密矩阵提供复用机会，然而输出 tile 的写回、索引展开和负载不均衡会抵消算术强度提升。DASP 代表了使用稠密 MMA 单元处理一般稀疏输入的路线。SMaT 通过块稀疏化、置换和低级 MMA API 把不规则矩阵映射到 Tensor Core，并在 A100 上报告相对多种库的加速\cite{dasp2023,smat2024}。FlashSparse 进一步减少 Tensor Core 的冗余计算和线程映射开销，并在 H100 与 RTX 4090 上报告相对 DTC-SpMM 和 RoDe 的几何平均收益\cite{flashsparse2024}。Acc-SpMM 将数据亲和重排与自适应稀疏负载均衡结合\cite{zhao2025accspmm}。cuTeSpMM 用 TCU-synergy 区分适合显式零填充的矩阵与低收益矩阵\cite{xiang2025cutespmm}。AsyncSparse 则把 TMA、warp specialization 和 WGMMA 引入 SpMM，分别设计 WCSR 与 BCSR 路径\cite{liu2026asyncsparse}。Occamy 进一步在已流片的 RISC-V 多芯粒系统中加入 sparsity-capable streaming units，并用索引比较和间接地址生成支持 SpMM 与 SpMSpM\cite{scheffler2025occamy}。SpComm3D 则从分布式通信角度处理 SDDMM 与 SpMM 的稀疏感知数据交换\cite{spcomm3d2024}。Libra 将 Tensor Core 与 CUDA Core 结合，并以二维感知的局部性和利用率选择映射\cite{libra2025}。
+SpMM 的 $k$ 列稠密矩阵提供复用机会，然而输出 tile 的写回、索引展开和负载不均衡会抵消算术强度提升。 面向 RISC-V LLM 推理的向量化稀疏基础设施则通过可向量化的稀疏格式和扩展支持非结构化 SpMM，说明 ISA 扩展仍是软件格式与矩阵形状之间的接口\cite{wang2026scg}。DASP 代表了使用稠密 MMA 单元处理一般稀疏输入的路线。SMaT 通过块稀疏化、置换和低级 MMA API 把不规则矩阵映射到 Tensor Core，并在 A100 上报告相对多种库的加速\cite{dasp2023,smat2024}。FlashSparse 进一步减少 Tensor Core 的冗余计算和线程映射开销，并在 H100 与 RTX 4090 上报告相对 DTC-SpMM 和 RoDe 的几何平均收益\cite{flashsparse2024}。Acc-SpMM 将数据亲和重排与自适应稀疏负载均衡结合\cite{zhao2025accspmm}。cuTeSpMM 用 TCU-synergy 区分适合显式零填充的矩阵与低收益矩阵\cite{xiang2025cutespmm}。AsyncSparse 则把 TMA、warp specialization 和 WGMMA 引入 SpMM，分别设计 WCSR 与 BCSR 路径\cite{liu2026asyncsparse}。Occamy 进一步在已流片的 RISC-V 多芯粒系统中加入 sparsity-capable streaming units，并用索引比较和间接地址生成支持 SpMM 与 SpMSpM\cite{scheffler2025occamy}。SpComm3D 则从分布式通信角度处理 SDDMM 与 SpMM 的稀疏感知数据交换\cite{spcomm3d2024}。Libra 将 Tensor Core 与 CUDA Core 结合，并以二维感知的局部性和利用率选择映射\cite{libra2025}。
 
 SpGEMM 的关键不是单纯增加乘法单元，而是管理部分积。SpArch 通过流式 merger、压缩表示、Huffman 调度和行预取减少 DRAM 访问\cite{sparch2020}。SIGMA 和 Gamma 关注灵活互连与稀疏数据流，Flexagon 则根据输入大小、稀疏率和模式在 inner、outer 与 Gustavson 数据流之间切换\cite{spada2023}\cite{sigma2020,gamma2022,flexagon2023}。IOPS 进一步把 inner 与 outer product 混合到同一架构，以同时覆盖 SpMSpM 与 SpMM\cite{iops2023}。
 
@@ -121,9 +121,9 @@ SpTRSV 的并行性由依赖图的层宽决定。多 GPU 方案需要分区、�
 \section{编译器、自动调优与硬件协同}
 TACO 将稀疏格式分解为维度级存储组件，并从张量代数表达式生成循环代码\cite{kjolstad2017taco}。统一迭代空间变换框架把 strip-mining、tiling、并行化和向量化扩展到稀疏位置空间\cite{kjolstad2020iteration}。MLIR Sparse Tensor Dialect 把稀疏性作为张量属性，让前端表达式保持稀疏无关，后端负责生成格式相关代码\cite{bik2022mlir}。SparseTIR 则把可组合格式和可组合变换用于深度学习，并在 GNN 上展示了端到端收益\cite{sparseTIR2023}。
 
-这些系统的共同抽象是“结构描述 + 调度描述 + 目标硬件”。差别在于结构是否静态、格式是否可组合、调度空间是否显式，以及是否能把预处理纳入代价模型。未来自动调优器应同时搜索格式、tile、线程映射、精度和转换时机，而不是仅在固定 CSR 上调整 block size。
+这些系统的共同抽象是“结构描述 + 调度描述 + 目标硬件”。 SparseDitto 将这一抽象扩展到 LLM 生成 kernel，把矩阵结构特征、架构感知规划、LLM 编码和实测验证串成闭环\cite{sparseditto2026}。差别在于结构是否静态、格式是否可组合、调度空间是否显式，以及是否能把预处理纳入代价模型。未来自动调优器应同时搜索格式、tile、线程映射、精度和转换时机，而不是仅在固定 CSR 上调整 block size。
 
-硬件加速器把上述选择固化为数据流。EIE 通过压缩权重和输入激活减少推理内存访问，SCNN 使用稀疏输入和权重的笛卡尔积数据流\cite{eie2016,scnn2017}。SpArch、SIGMA、Gamma 和 Flexagon 代表更一般的矩阵乘法加速器。NVIDIA Ampere 的 2:4 结构化稀疏则把模型约束直接写入 Tensor Core 指令，换取规则硬件路径\cite{nvidiasparse2020}。这一方向的基本取舍是可表达的稀疏模式与可利用的硬件吞吐之间的张力。
+硬件加速器把上述选择固化为数据流。EIE 通过压缩权重和输入激活减少推理内存访问，SCNN 使用稀疏输入和权重的笛卡尔积数据流\cite{eie2016,scnn2017}。SpArch、SIGMA、Gamma 和 Flexagon 代表更一般的矩阵乘法加速器。NVIDIA Ampere 的 2:4 结构化稀疏则把模型约束直接写入 Tensor Core 指令，换取规则硬件路径\cite{nvidiasparse2020}。 面向 FPGA 的 N:M 稀疏与量化协同设计进一步说明，硬件支持、量化格式和稀疏元数据必须一起设计，而不能分别优化\cite{fpga_nm_quant2025}。这一方向的基本取舍是可表达的稀疏模式与可利用的硬件吞吐之间的张力。
 
 \section{稀疏矩阵运算在 LLM 推理中的使用}
 \subsection{从剪枝权重到稀疏线性层}

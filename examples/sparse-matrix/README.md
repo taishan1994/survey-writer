@@ -1,143 +1,198 @@
-# Sparse Matrix Computation for LLM Inference
+<div align="center">
 
-**稀疏矩阵运算在大语言模型推理中的使用综述**
+# Awesome Sparse Matrix Computation for LLM Inference
 
-本项目是一篇双语学术综述，系统讨论稀疏矩阵运算从数据表示、并行内核、硬件稀疏指令、编译器与自动调优到大语言模型推理系统的完整执行路径。综述采用 NeurIPS 风格的长篇预印本排版，提供中文和英文 LaTeX 源文件、编译后的 PDF、BibTeX 文献库，以及可复核的分类图、技术发展图和证据边界图。
+**稀疏矩阵运算在大语言模型推理中的使用综述**<br>
+*Sparse Matrix Computation in LLM Inference · Formats, Kernels, Hardware, and Adaptive Systems*
 
-> 本项目是研究综述与资料整理项目，不提供一个独立的稀疏矩阵运行时或模型实现。论文中报告的加速比保留原始论文的硬件、数据集、精度、矩阵形状和基线条件，不能直接跨论文排序。
+[![中文论文](https://img.shields.io/badge/中文综述-13_页-126D72?style=flat-square)](zh.pdf)
+[![English paper](https://img.shields.io/badge/English_PDF-13_pages-2555A3?style=flat-square)](en.pdf)
+[![BibTeX](https://img.shields.io/badge/BibTeX-71_references-6F429B?style=flat-square)](library.bib)
+[![PaperBanana figures](https://img.shields.io/badge/Figures-PaperBanana-8A5CF6?style=flat-square)](figures/)
 
-## 研究范围
+[下载中文 PDF](zh.pdf) · [Download English PDF](en.pdf) · [BibTeX](library.bib)
 
-本文将“稀疏矩阵运算”按实际执行路径定义。满足以下任一条件的工作纳入内核与系统分析范围：
+[分类图](figures/taxonomy_paperbanana.png) · [技术发展图](figures/timeline_llm_paperbanana.png) · [证据边界图](figures/evidence.png) · [图表生成记录](figures/pb_timeline/)
 
-- 使用 Sparse Tensor Core、Sparse MMA、MMA 或其他硬件矩阵乘加单元执行结构化稀疏计算
-- 使用 2:4、4:8、V:N:M 等硬件可执行的稀疏元数据
-- 使用 bitmap、压缩索引或其他稀疏表示，直接在稀疏表示上执行 SpMV、SpMM、SpGEMM、SDDMM 或稀疏注意力
-- 将低比特量化、激活稀疏、权重稀疏或 KV Cache 稀疏共同映射到稀疏矩阵内核
+</div>
 
-仅报告参数量下降、剪枝比例或模型精度，而没有说明稀疏执行路径的工作，被作为上游模型压缩背景，不作为内核加速证据。综述重点关注 LLM 的 Prefill、Decode、稀疏线性层、低比特稀疏 GEMM、稀疏注意力和 KV Cache 压缩，同时以科学计算、图学习和通用稀疏线性代数作为对照。
+> 稀疏矩阵运算不是简单地跳过零元素。真正决定收益的是稀疏表示、索引流、线程映射、硬件指令、格式转换、预处理和端到端重复次数能否共同闭合。
 
-## 主要问题
+**文献范围** · 2009--2026 · 双语 LaTeX 预印本 · 71 条正文引用与 71 条 BibTeX 条目 · 3 张图 · 5 张表 · 未投稿
 
-1. 不同格式编码了哪些结构假设，格式转换和预处理成本何时能够摊销。
-2. SpMV、SpMM、SpGEMM、SDDMM 和 SpTRSV 的瓶颈如何从乘加转向索引访问、部分和合并、同步与输出局部性。
-3. 2:4、4:8、V:N:M、激活稀疏和低比特量化怎样通过硬件稀疏指令进入真实的 LLM 推理路径。
-4. 如何区分 kernel speedup、转换后 kernel speedup、端到端延迟、吞吐和服务级指标。
+本文重点关注 LLM 推理中的稀疏线性层、稀疏注意力、KV Cache、低比特稀疏 GEMM、2:4/N:M 硬件路径，以及自动调优和 LLM/Agent 生成 sparse kernel。科学计算、图学习和专用加速器作为执行模型对照。
 
-## 综述内容
+## Contents
 
-- **基础运算与硬件映射**：SpMV、SpMM、SpGEMM、SDDMM、SpTRSV，以及 CPU SIMD、GPU CUDA Core、Tensor Core、异步搬运和专用稀疏单元。
-- **存储格式与内核映射**：CSR、COO、ELL、SELL-C-$\sigma$、CSR5、块稀疏格式、压缩索引、行/warp/merge/tile/hash 映射。
-- **编译器与硬件协同**：TACO、MLIR Sparse Tensor Dialect、SparseTIR，以及 SpArch、SIGMA、GAMMA、Flexagon 等稀疏加速器。
-- **LLM 稀疏推理**：Flash-LLM、SpInfer、GeneralSparse、EC-SpMV、MACKO、SPDP、Celty、UnionSparse、Context Sparsity、RIS-Kernel、Fused3S、SSpMM、Moderate Sparse LLM、FlashQuant 等。
-- **硬件稀疏指令与低比特路径**：2:4 激活稀疏、V:N:M、Sparse Llama FP8、AWSLQ、VR-SparseQuant、N:M 量化协同设计，以及压缩 KV Cache 注意力。
-- **证据与评测**：把格式转换、预处理、索引解码、同步、通信、质量约束和重复次数纳入统一评测协议。
+- [阅读路线 · Start here](#start)
+- [研究地图 · Research maps](#maps)
+- [范围与纳排边界 · Scope](#scope)
+- [论文分类 · Reading list](#reading-list)
+- [LLM 推理路径 · LLM paths](#llm-paths)
+- [硬件指令与执行单元 · Hardware paths](#hardware-paths)
+- [证据与评测 · Evidence](#evidence)
+- [构建与检查 · Build and audit](#build-and-audit)
+- [项目文件 · Project files](#project-files)
+- [补充与勘误 · Contributing](#contributing)
 
-## 论文与图表
+<a id="start"></a>
 
-| 文件 | 说明 |
-|---|---|
-| [`zh.pdf`](zh.pdf) | 中文综述，当前编译版本 |
-| [`en.pdf`](en.pdf) | English survey, current compiled version |
-| [`zh.tex`](zh.tex) | 中文 LaTeX 源文件 |
-| [`en.tex`](en.tex) | English LaTeX source |
-| [`library.bib`](library.bib) | 参考文献库，73 条 BibTeX 条目 |
-| [`figures/taxonomy_paperbanana.png`](figures/taxonomy_paperbanana.png) | 稀疏矩阵系统分类图 |
-| [`figures/timeline_llm_paperbanana.png`](figures/timeline_llm_paperbanana.png) | 含 LLM 与硬件稀疏指令分支的技术发展图 |
-| [`figures/evidence.png`](figures/evidence.png) | 加速比与证据边界图 |
-| [`figures/pb_timeline/`](figures/pb_timeline/) | 技术发展图的规划与审图记录 |
-| [`plan.md`](plan.md) | 研究问题、术语与复算计划 |
+## Start here · 阅读路线
 
-分类图和技术发展图采用 PaperBanana 风格的学术图示流程生成，并在放入正文后检查字号、布局和可读性。图内使用短标签，论文名称、年份和证据边界以正文及 BibTeX 为准。
-
-## 代表性原始来源
-
-- [NVIDIA Ampere 稀疏 Tensor Core 与 TensorRT](https://developer.nvidia.com/blog/accelerating-inference-with-sparsity-using-ampere-and-tensorrt)
-- [VR-SparseQuant](https://arxiv.org/abs/2611.25717)
-- [AWSLQ](https://acceptodds.com/papers/iclr2027-41106)（公开的 ICLR 2027 投稿材料）
-- [2:4 Activation Sparsity](https://arxiv.org/abs/2503.16672)
-- [MUSTAFAR](https://proceedings.neurips.cc/paper_files/paper/2025/hash/6ea69f8116b7c01e3c3e43b62e6868fc-Abstract-Conference.html)
-- [Is 2:4 Sparsity Still Worth It?](https://arxiv.org/abs/2610.28947)
-
-## 代表性硬件路径
-
-| 路径 | 典型执行单元 | 主要稀疏对象 |
+| 想回答的问题 | 对应内容 | 先看什么 |
 |---|---|---|
-| CPU SIMD | AVX2、AVX-512、RISC-V Vector | 行片段、块稀疏和掩码向量 |
-| GPU 通用核心 | CUDA Core、load、gather、FMA、shuffle、reduction | SpMV 行映射、merge 和索引归约 |
-| GPU 稀疏矩阵单元 | Sparse Tensor Core、MMA、WMMA、WGMMA | 2:4、4:8、V:N:M 和块稀疏 tile |
-| 异步 GPU 路径 | TMA、warp specialization、WGMMA | 稀疏数据搬运与矩阵乘加流水线 |
-| 专用稀疏单元 | index compare、addrgen、decode、merge | 压缩流解码、索引交集和部分和合并 |
+| 稀疏矩阵运算到底在计算什么？ | 中文第 1 节 / English §1 | SpMV、SpMM、SpGEMM、SDDMM、SpTRSV 的工作量和索引成本。 |
+| 哪条硬件路径真的执行了稀疏计算？ | 硬件路径表 / English §1 | CPU SIMD、CUDA Core、Sparse Tensor Core、MMA/WGMMA、TMA 与专用 index decoder。 |
+| 为什么模型剪枝不一定带来吞吐？ | LLM 推理章节 / English §5 | prefill 的 SpMM、batch-one decode 的 SpMV/SpMSpV，以及 metadata 和格式转换。 |
+| 2:4 稀疏究竟是删权重还是精度接口？ | 量化与硬件稀疏小节 | VR-SparseQuant、AWSLQ、2:4 activation、V:N:M、SlideSparse。 |
+| KV Cache 稀疏怎样进入真实 kernel？ | 稀疏注意力小节 | MUSTAFAR、ShadowKV、Context Sparsity 和 Fused3S。 |
+| 自动系统如何生成 sparse kernel？ | 编译器与自动调优小节 | AlphaSparseTensor、SparseZETA、SparseDitto。 |
 
-硬件指令只负责局部矩阵操作。格式、元数据、调度、重排和归约策略决定不规则结构能否以高利用率送入这些指令。
+## 关键结论
 
-## 关键判断
+1. **格式不是静态选择。** 矩阵结构、算子形状、硬件和重复次数共同决定 CSR、块格式、bitmap 或 N:M metadata 是否有效。
+2. **prefill 和 decode 不是同一种负载。** 前者更接近可复用的 SpMM，后者在小 batch 下更接近间接访问受限的 SpMV 或 SpMSpV。
+3. **硬件稀疏指令需要软件变换。** 2:4、4:8、V:N:M、滑动窗口分解和 bitmap decoder 都在尝试把更灵活的模式送入规则 MMA 路径。
+4. **端到端证据必须付出转换成本。** 索引解码、scale 计算、格式转换、重排、同步、通信和质量约束都应计入系统边界。
 
-- 稀疏格式不是脱离调度的静态选择。矩阵结构、算子形状、硬件和重复次数共同决定格式是否有效。
-- LLM Prefill 更接近可复用的 SpMM，Batch-one Decode 更接近间接访问受限的 SpMV 或 SpMSpV，不能用同一个 kernel 结论覆盖两种阶段。
-- 2:4 或更低比特格式只有在元数据、索引解码、量化和加载开销受控时才会转化为端到端收益。
-- 稀疏化并不保证更快。近期对 2:4 与低比特量化的比较显示，在硬件精度尚未成为瓶颈时，额外稀疏性可能同时损害质量和速度，因此本文保留这一反例作为评测边界。
+<a id="maps"></a>
 
-## 构建与检查
+## Research maps · 研究地图
 
-### 环境
+| [系统分类图 · Taxonomy](figures/taxonomy_paperbanana.png) | [技术发展图 · Timeline](figures/timeline_llm_paperbanana.png) |
+|:---:|:---:|
+| [![分类图](figures/taxonomy_paperbanana.png)](figures/taxonomy_paperbanana.png) | [![时间发展图](figures/timeline_llm_paperbanana.png)](figures/timeline_llm_paperbanana.png) |
+| 稀疏对象 → 表示 → kernel → 编译器 → 硬件 → LLM 路径 | 2009--2026 的格式、编译器、硬件、LLM 与 Agent 生成路线 |
 
-需要 Python 3.10 以上版本，以及 XeLaTeX 和 BibTeX。Windows PowerShell、Linux 和 macOS 均可使用相同的 LaTeX 命令。
+图中使用 PaperBanana 风格的学术图示。时间图中的实线箭头表示有论文或官方材料支持的技术复用，虚线表示共同设计压力，不把相邻年份误写成继承关系。完整规划和审图记录位于 [`figures/pb_timeline/`](figures/pb_timeline/)。
 
-### 编译双语 PDF
+<a id="scope"></a>
 
-在仓库根目录执行：
+## Scope · 范围与纳排边界
+
+纳入以下至少一类执行路径：
+
+- Sparse Tensor Core、Sparse MMA、MMA/WGMMA 或其它硬件矩阵乘加单元
+- 2:4、4:8、V:N:M 等硬件可执行的结构化稀疏 metadata
+- CSR、COO、ELL、SELL、CSR5、块格式、bitmap、压缩索引上的 SpMV、SpMM、SpGEMM 或 SDDMM
+- 稀疏权重、激活稀疏、稀疏注意力、KV Cache 稀疏与低比特量化的联合 kernel
+- 编译器、自动调优器、搜索系统和 LLM/Agent 生成的 sparse kernel
+
+只报告参数量下降、剪枝比例或模型质量而没有稀疏执行路径的工作，作为上游压缩背景保留，不作为 kernel 加速证据。跨论文加速比只用于说明趋势，不能直接横向排序。
+
+<a id="reading-list"></a>
+
+## Reading list · 论文分类
+
+### Surveys & foundations · 综述与基础
+
+- [SpMV survey](https://doi.org/10.1145/3677326) · [GPU SpMM survey](https://arxiv.org/abs/2405.04285)
+- [CSR5](https://doi.org/10.1145/2751205.2751209) · [SELL-C-$\\sigma$](https://doi.org/10.1137/130930352)
+- [The Tensor Algebra Compiler](https://doi.org/10.1145/3133901) · [SparseTIR](https://arxiv.org/abs/2302.12766)
+
+### Sparse kernels & accelerators · 内核与加速器
+
+- [DASP](https://arxiv.org/abs/2303.00879) · [SMaT](https://arxiv.org/abs/2403.13014) · [FlashSparse](https://arxiv.org/abs/2408.09713)
+- [Acc-SpMM](https://arxiv.org/abs/2502.07736) · [cuTeSpMM](https://arxiv.org/abs/2505.23043) · [AsyncSparse](https://arxiv.org/abs/2601.09414)
+- [Occamy](https://arxiv.org/abs/2501.07330) · [SpComm3D](https://arxiv.org/abs/2405.04371) · [Voltrix](https://www.usenix.org/conference/atc25/presentation/xia)
+- [SpArch](https://doi.org/10.1145/3352460.3358260) · [SIGMA](https://doi.org/10.1145/3373376.3378460) · [Gamma](https://doi.org/10.1145/3466752.3480062) · [Flexagon](https://doi.org/10.1145/3579371.3590934)
+
+### LLM sparsity & sparse inference · LLM 稀疏推理
+
+- [Flash-LLM](https://arxiv.org/abs/2409.08268) · [SpInfer](https://arxiv.org/abs/2401.04274) · [GeneralSparse](https://arxiv.org/abs/2405.11212)
+- [EC-SpMV](https://arxiv.org/abs/2507.12205) · [MACKO](https://proceedings.mlr.press/v306/macko26a.html) · [SPDP](https://arxiv.org/abs/2601.07333)
+- [R-Sparse](https://proceedings.iclr.cc/paper_files/paper/2025/hash/c0c165157df7e3082f9c6d70d3a4b6e9-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html) · [AlphaSparseTensor](https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/)
+
+### Activation, low-bit, and structured sparsity · 激活、低比特与结构化稀疏
+
+- [2:4 Activation Sparsity](https://arxiv.org/abs/2503.16672) · [V:N:M](https://arxiv.org/abs/2410.16135) · [Sparse Llama FP8](https://developers.redhat.com/articles/2024/12/18/24-sparse-llama-fp8-sota-performance-nvidia-hopper-gpus)
+- [VR-SparseQuant](https://arxiv.org/abs/2611.25717) · [AWSLQ](https://openreview.net/forum?id=J7Z6E1aisY) · [SlideSparse](https://proceedings.mlr.press/v306/hao26a.html)
+- [Is 2:4 Sparsity Still Worth It?](https://arxiv.org/abs/2610.28947) — 作为额外稀疏性可能损害精度或速度的反例。
+
+### Attention and KV Cache · 稀疏注意力与 KV Cache
+
+- [MUSTAFAR](https://papers.neurips.cc/paper_files/paper/2025/hash/6ea69f8116b7c01e3c3e43b62e6868fc-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html)
+- [Context Sparsity](https://arxiv.org/abs/2605.24168) · [Fused3S](https://arxiv.org/abs/2505.08098) · [RIS-Kernel](https://arxiv.org/abs/2607.21927)
+
+### Autotuning and agentic kernel generation · 自动调优与 Agent 生成 kernel
+
+- [AlphaSparse](https://doi.org/10.1145/3528223.3530065) · [SparseZETA](https://pldi26.sigplan.org/details/pldi-2026-papers/70/SparseZETA-Intelligent-Auto-tuner-for-Designing-High-Performance-SpMV-Programs)
+- [SparseDitto](https://arxiv.org/abs/2608.05033) — 针对矩阵结构、算子和 GPU 生成专用 sparse kernel。
+
+<a id="llm-paths"></a>
+
+## LLM paths · LLM 推理路径
+
+| 路径 | 稀疏对象 | 典型算子 | 主要代价 |
+|---|---|---|---|
+| Prefill | 权重与批量激活 | SpMM / sparse GEMM | 格式转换、块填充、Tensor Core 利用率 |
+| Batch-one decode | 权重、激活列 | SpMV / SpMSpV | 间接加载、索引解码、低算术强度 |
+| Low-bit sparse GEMM | W4A4、FP8/FP4 激活与权重 | sparse MMA | scale、metadata、共享权重加载 |
+| Sparse attention | token 连接、attention edge | SDDMM + softmax + SpMM | 召回质量、动态选择、跨阶段搬运 |
+| Sparse KV Cache | Key/Value 表示与选择 | sparse attention | cache 容量、在线重建、GPU/CPU 访问 |
+| Agentic sparse kernel | 表示、调度、硬件映射 | SpMV / SpMM / SpGEMM | 搜索预算、编译验证、测量闭环 |
+
+<a id="hardware-paths"></a>
+
+## Hardware paths · 硬件指令与执行单元
+
+| 执行路径 | 典型指令或单元 | 稀疏工作 |
+|---|---|---|
+| CPU SIMD | AVX2、AVX-512、masked FMA、gather、reduction | 规则化行片段、块稀疏和索引向量化 |
+| RISC-V Vector | vector load、segment load、masked FMA、reduction | 可变长度非零计算和向量归约 |
+| GPU CUDA Core | load、整数地址计算、FMA、shuffle、ballot | gather、row mapping、merge 和归约 |
+| Sparse Tensor Core | MMA、WMMA、WGMMA | 2:4、4:8、V:N:M 和块稀疏 tile |
+| 异步 GPU | TMA、warp specialization、WGMMA | 稀疏数据搬运与矩阵乘加流水线 |
+| 专用稀疏单元 | index compare、addrgen、decode、merge | 压缩流解码、索引交集、部分和合并 |
+
+<a id="evidence"></a>
+
+## Evidence · 证据与评测
+
+本文区分四种证据：
+
+1. **端到端证据**：相同硬件、矩阵、精度和服务设置下的完整延迟或吞吐。
+2. **转换后证据**：包含格式转换、重排或预处理时间。
+3. **稳态 kernel 证据**：只比较重复执行阶段的 kernel 时间、带宽或 FLOP/s。
+4. **理论或跨论文证据**：摘要汇总、模型化上界或跨硬件归一化，只用于趋势讨论。
+
+不同论文的加速比不能直接合并排序。README、表格和正文都保留原论文的硬件、矩阵集合、精度、baseline、稀疏率和是否计入转换成本。
+
+<a id="build-and-audit"></a>
+
+## Build and audit · 构建与检查
+
+需要 Python 3.10+、XeLaTeX 和 BibTeX。
 
 ```sh
-bibtex zh
-xelatex -interaction=nonstopmode zh.tex
-xelatex -interaction=nonstopmode zh.tex
-
-bibtex en
-xelatex -interaction=nonstopmode en.tex
-xelatex -interaction=nonstopmode en.tex
+cd examples/sparse-matrix
+bibtex zh && xelatex -interaction=nonstopmode zh.tex && xelatex -interaction=nonstopmode zh.tex
+bibtex en && xelatex -interaction=nonstopmode en.tex && xelatex -interaction=nonstopmode en.tex
+python ../../skills/survey-writer/scripts/survey.py check .
+python ../../skills/survey-writer/scripts/survey.py check . --strict
 ```
 
-### 运行综述检查
+当前结构检查结果为中文和英文各 71 条正文引用，71 条 BibTeX 条目，3 张图，5 张表和 8 个交叉引用标签。严格检查还要求检索、候选论文和主张记录，当前示例中的 CSV 是最小记录，完整论文结构检查通过，严格工作区检查保留为待补项。
 
-```sh
-python C:/Users/admin/.codex/skills/survey-writer/scripts/survey.py check .
-```
+<a id="project-files"></a>
 
-最近一次 `survey.py check` 结果为：中文和英文各 67 条正文引用，73 条 BibTeX 条目，3 张图，5 张表，8 个交叉引用标签。XeLaTeX 和 BibTeX 已重新运行，未发现未定义引用或表格对齐错误。部分表格仍可能有 underfull hbox 提示，这属于可接受的换行提示，正文 PDF 已做版面抽查。
+## Project files · 项目文件
 
-## 项目结构
+| 文件 | 用途 |
+|---|---|
+| [`zh.pdf`](zh.pdf) / [`en.pdf`](en.pdf) | 双语编译结果 |
+| [`zh.tex`](zh.tex) / [`en.tex`](en.tex) | 双语 LaTeX 源文件 |
+| [`library.bib`](library.bib) | 71 条参考文献 |
+| [`figures/taxonomy_paperbanana.png`](figures/taxonomy_paperbanana.png) | PaperBanana 风格分类图 |
+| [`figures/timeline_llm_paperbanana.png`](figures/timeline_llm_paperbanana.png) | PaperBanana 风格时间发展图 |
+| [`figures/evidence.png`](figures/evidence.png) | 证据边界图 |
+| [`figures/pb_timeline/`](figures/pb_timeline/) | 图表规划、样式和审图记录 |
+| [`plan.md`](plan.md)、CSV 文件 | 研究问题、候选工作和证据记录 |
 
-```text
-.
-├── zh.tex                         # 中文综述
-├── en.tex                         # English survey
-├── library.bib                    # 参考文献
-├── figures/                       # 分类图、发展图、证据图及生成记录
-├── archive-v1/                    # 历史版本（如存在）
-├── plan.md                        # 研究与复算计划
-├── claims.csv                    # 主张记录
-├── edges.csv                     # 技术继承关系记录
-├── nodes.csv                     # 时间图节点记录
-├── search.csv                    # 检索记录
-└── works.csv                     # 候选工作记录
-```
+<a id="contributing"></a>
 
-## 证据边界
+## Contributing · 补充与勘误
 
-项目区分以下四类证据：
+欢迎补充近两年的稀疏矩阵、LLM 稀疏推理、硬件稀疏指令、自动调优和 Agent 生成 kernel 论文。新增工作应同时更新 `library.bib`、正文引用、方法表、分类图、时间图和证据边界说明，并标注正式出版、预印本、技术报告或公开投稿材料。
 
-1. 同一硬件、矩阵集合、精度和基线上的端到端比较
-2. 包含格式转换或预处理的系统比较
-3. 稳态 kernel 吞吐或延迟比较
-4. 理论分析、摘要汇总或跨数据集归一化
-
-不同论文之间的加速比属于第四类证据，只用于说明技术趋势，不能替代统一硬件与统一工作负载下的复测。AWSLQ 目前按公开的 ICLR 2027 投稿材料标注，VR-SparseQuant 和部分 2026 工作按 arXiv 预印本标注，技术报告与正式会议论文在参考文献中分别注明。
-
-## 复现与引用
-
-本项目保留 LaTeX、BibTeX、图像和检查记录，便于复核正文中的分类、引用和图表。若引用本项目，请以仓库中最新版本的标题、日期和作者信息为准。项目当前未指定正式作者署名和 DOI，建议在正式发布前补充 `CITATION.cff` 或 BibTeX 引用信息。
-
-## 许可与责任
-
-本仓库中的综述文字、整理表格和生成图的许可范围以仓库实际声明为准。第三方论文、商标、硬件名称和论文配图仍归其原作者或权利人所有。论文结果的准确性应回到原始论文、官方项目页和可复现实验代码核验。
+第三方论文、商标、硬件名称和论文配图归其原作者或权利人所有。论文结果应回到原始论文、官方项目页和可复现实验代码核验。
