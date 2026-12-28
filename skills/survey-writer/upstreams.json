@@ -1,0 +1,296 @@
+{
+  "commits": {
+    "Best_Paper_skills": "b14cfd95cc8e9b80b22d989e0a241967afae3c3d",
+    "PaperBanana": "a167e5bbca68b48d3d4778917e49b676d86b04ef"
+  },
+  "files": {
+    "references/best-paper/LICENSE": {
+      "source": "Best_Paper_skills",
+      "path": "LICENSE",
+      "blob": "53026953e24de40eaea86840bca4abe32501dbad",
+      "sha256": "1ac138d752fc345d61c5790df57caed3487e4d66d59879d6bd60272765d087d2"
+    },
+    "references/best-paper/ccf-common/module.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/SKILL.md",
+      "blob": "762379a6ed3fb359642bad4a2b158725244e1ef5",
+      "sha256": "c3c008ad27658852b70e3c0336822d7986cfac795fd23240d9ce4fc870bff761"
+    },
+    "references/best-paper/ccf-common/references/artifact-contracts.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/artifact-contracts.md",
+      "blob": "a0acc6061c836ec223bb325df95ecdadd01c5293",
+      "sha256": "2e6a4a5e95b56c861895b17e10f99d3f08b12cad23c95e5ba0ac35dd06ec704e"
+    },
+    "references/best-paper/ccf-common/references/ccf-a-venue-map.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/ccf-a-venue-map.md",
+      "blob": "e807f1675c95e14539a0cef29f50f59b69e21cc4",
+      "sha256": "74f326819e0f8dd3ef3fbca01a742571673b74205ca676a109df4100f4331d82"
+    },
+    "references/best-paper/ccf-common/references/handoff-modes.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/handoff-modes.md",
+      "blob": "5074a47ee30c2f92bcc90d7dc340314df238dd01",
+      "sha256": "2ee2a63b8382f988f6a6408a2c8202a586e39654280e3651bec13a5e7d807422"
+    },
+    "references/best-paper/ccf-common/references/privacy-and-evidence.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/privacy-and-evidence.md",
+      "blob": "14c3a84d5344fbd5b4cdd53ebd76aa90d42033da",
+      "sha256": "89cb4a88d78c5f7faab957f04e5662060c2c1b12f4796eb0a621a084cae9563b"
+    },
+    "references/best-paper/ccf-common/references/review-output-standards.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/review-output-standards.md",
+      "blob": "eeb0ce03823b811ef7388ae25fb60e88445b0a56",
+      "sha256": "37612fb43b6ac603467bd279f8cf9d44c33ac1c7de03e86ea4f0287cd8594997"
+    },
+    "references/best-paper/ccf-common/references/routing.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/routing.md",
+      "blob": "1bac7ecf9907d160f5c58a791db594b16c2ac6e3",
+      "sha256": "c9c7a2133ad5850e92b8dd99e5499e9027e02df737315c083264285817f9323b"
+    },
+    "references/best-paper/ccf-common/references/task-modes.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-common/references/task-modes.md",
+      "blob": "2d6b844a9d58d28780b110664c564451a6bcb42e",
+      "sha256": "4cd02e04bc899f9b045b99fddcf2632ff651d939d91007af1c86041243dbac64"
+    },
+    "references/best-paper/ccf-integrity-auditor/module.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-integrity-auditor/SKILL.md",
+      "blob": "ad249a419997927d6c0584fe2da4b84ca29a474a",
+      "sha256": "f27f2f794b7bd019f7a5595d45b73ea9c16d50388a820598c9eae038b45a0f1c"
+    },
+    "references/best-paper/ccf-literature-searcher/module.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-literature-searcher/SKILL.md",
+      "blob": "526086ef5306a8dbf32a334d43f1f96ab449708f",
+      "sha256": "9d0a77629e9ebc2678d521b90ccea4e1924a025e769f6a2b29adb28d19fccb92"
+    },
+    "references/best-paper/ccf-literature-searcher/references/report-template.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-literature-searcher/references/report-template.md",
+      "blob": "8b60e33db03f7b18bf803a34e6f0583f8ca6efa2",
+      "sha256": "58dbf288cd26935ea15bc3d31c2cc09062b6bf501ee143a5df4a9ea617a54cb4"
+    },
+    "references/best-paper/ccf-literature-searcher/references/search-and-scoring.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-literature-searcher/references/search-and-scoring.md",
+      "blob": "c335753598fbad0e917c2b99fd3481607affcf3e",
+      "sha256": "40678a00678c475fa4a99c587608bfa9955478d30eb96db52c702b6b503ae698"
+    },
+    "references/best-paper/ccf-paper-reviewer/module.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-reviewer/SKILL.md",
+      "blob": "dd22fe11d3bcd14c70fd049e70a1207371c5e0b4",
+      "sha256": "aabd4fc726e21a80b99f06d89ca749b831f0a3e45a7f046b2784b0889efe0863"
+    },
+    "references/best-paper/ccf-paper-reviewer/references/universal-review-rubric.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-reviewer/references/universal-review-rubric.md",
+      "blob": "7c027e0bb90498d6177f6ce088f1f0593c6a0102",
+      "sha256": "b0aa8358093c4c0913e08ef069670d5d06a272b2e5fe4ad842e427088e6e55a1"
+    },
+    "references/best-paper/ccf-paper-reviewer/references/writing-review/paragraph-review-protocol.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-reviewer/references/writing-review/paragraph-review-protocol.md",
+      "blob": "3537fd10018435c67b50497c40a6401124a3e866",
+      "sha256": "1790b6b5c46d9e4a89e06d82a7214b81721f7232f3713335b0ecb8aef398fa43"
+    },
+    "references/best-paper/ccf-paper-reviewer/references/writing-review/review-checklists.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-reviewer/references/writing-review/review-checklists.md",
+      "blob": "07d354608db75b9d802bdee94d081a95be7963a2",
+      "sha256": "7511964b9c231bcd9fc9b33dea0b8066034ef26cafc2bee717d44209420e45b4"
+    },
+    "references/best-paper/ccf-paper-reviewer/references/writing-review/revision-actions.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-reviewer/references/writing-review/revision-actions.md",
+      "blob": "379b6b042e18a96d6fca269489137e2f7238cd3f",
+      "sha256": "81e97062b81914c0119f870e5ddf7f49b93547eb41b5f357fad8cc88505ed34a"
+    },
+    "references/best-paper/ccf-paper-writer/module.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/SKILL.md",
+      "blob": "8f55802072f418249a9165706fff1961beeabc37",
+      "sha256": "8328a02378894a5f905e5ebec0b4596fe29515ce97b706002debe7115ff6363d"
+    },
+    "references/best-paper/ccf-paper-writer/references/citation-workflow.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/citation-workflow.md",
+      "blob": "d9b43767f5e38cd43cc99f237bd53ed9317119fa",
+      "sha256": "fccdff133428c078cd366176ea5ca3a95a0d4f3ea5a440a80d46b7cf7d5909c1"
+    },
+    "references/best-paper/ccf-paper-writer/references/compression-rules.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/compression-rules.md",
+      "blob": "f91ff9aa053624e9da0229637da3a00e7d2ddef0",
+      "sha256": "140f9b3fe6b8c585c312e25d867f8fe12bf2bd0e5d89087edee15d3a93c613d2"
+    },
+    "references/best-paper/ccf-paper-writer/references/custom-format/default-user-format.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/custom-format/default-user-format.md",
+      "blob": "2aeecec35137bb34939899cc5844d8b837cce24c",
+      "sha256": "ddab01b7018b0f183f8afd6eb54f7ca44f28edb9c6d3a4a1a1f2aeee4e282454"
+    },
+    "references/best-paper/ccf-paper-writer/references/exemplars/cards/llava-4d.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/exemplars/cards/llava-4d.md",
+      "blob": "91dac2dc62e8ce28fb72a1d9667f8d6679eed67d",
+      "sha256": "7196244a10c2c4e3b314254817b6873102bc3d1c60e28d3d48113cb1b8ef56df"
+    },
+    "references/best-paper/ccf-paper-writer/references/exemplars/cards/vggt.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/exemplars/cards/vggt.md",
+      "blob": "52c9f82352dedee38363c536c5b794ad3faf5fac",
+      "sha256": "7978cc17dbedff632f020583ee1e4122fe80747a567ec1b236a95e799ec49b78"
+    },
+    "references/best-paper/ccf-paper-writer/references/expert-review-loop.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/expert-review-loop.md",
+      "blob": "875d80245d846f8de298bc428d646a02f2f436ba",
+      "sha256": "7c686200618e3cb9ae3fc7e58faca5d25b5054878fedd4cd34cb4d3169bd8995"
+    },
+    "references/best-paper/ccf-paper-writer/references/length-budget-policy.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/length-budget-policy.md",
+      "blob": "3fdfc3a430c8cd61d0d2fd34e4d77f7d9205102d",
+      "sha256": "6a1be3dbdd500cd4f6ec18d31f6149616521c39bbcae9b05c890fcd68926a4da"
+    },
+    "references/best-paper/ccf-paper-writer/references/output-style-policy.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/output-style-policy.md",
+      "blob": "69afa2d58baa3d96b2b5726854d0910cdeedb9c2",
+      "sha256": "17e6bcbcc828075918a711247e199aa9cff0dfa1053cdf230caf650cfb278686"
+    },
+    "references/best-paper/ccf-paper-writer/references/research-writing-patterns.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/research-writing-patterns.md",
+      "blob": "46a2f33c30569589bed09d88fbd14a28459566c8",
+      "sha256": "efa601b44b9c4885cd198b226f85e1364d714edfa57b9341382689557f4d8870"
+    },
+    "references/best-paper/ccf-paper-writer/references/score-lifting-loop.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/score-lifting-loop.md",
+      "blob": "97f192e8b3e8611c9e4b171b36f00e81da84ebc1",
+      "sha256": "8c13406d8e4299b9b0b632de0529ad657826e12b6cd99e4bba2988984d19159f"
+    },
+    "references/best-paper/ccf-paper-writer/references/section-modules.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/section-modules.md",
+      "blob": "e32e426647f272f089cccba79874968aff953a0f",
+      "sha256": "6e99fdab9294237f56ac5cd64ade86c1ec52f06e38c958f6f02e5490f9553111"
+    },
+    "references/best-paper/ccf-paper-writer/references/storyline-blueprint.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/storyline-blueprint.md",
+      "blob": "426674061dc97cbd13919f437617d5c971e2f08a",
+      "sha256": "064dec76868a39561ac1820c747d1bed0261fc31f86bac24d2357bc4a0b00a9c"
+    },
+    "references/best-paper/ccf-paper-writer/references/table-style-guide.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/table-style-guide.md",
+      "blob": "1808267ad1857e4684cbba68717341e3028066bc",
+      "sha256": "af43dba534af3c235cf96cde7eec8e98166e54b11a8b9f0a7698a31a3f3d1663"
+    },
+    "references/best-paper/ccf-paper-writer/references/venue-adapters.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/venue-adapters.md",
+      "blob": "8dc6dded69e1429a6bfbabd50a2f901573b90177",
+      "sha256": "6f5b1c08b3163b09cbc78396eff8cf95f03c46f9c3c86bb8cd03cf6f4bdc5d31"
+    },
+    "references/best-paper/ccf-paper-writer/references/venue-guides/index.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/venue-guides/index.md",
+      "blob": "25026fe1a188786cc08013c450795a0b35d771b6",
+      "sha256": "f5ff119b5cfed1126284d317d7f19a0d04dd273d89272f30d94fb3c19134e8cc"
+    },
+    "references/best-paper/ccf-paper-writer/references/venue-guides/neurips.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/venue-guides/neurips.md",
+      "blob": "4073c402a4af799d97bcd24abef2859f368cd558",
+      "sha256": "43a2e6419123f4391363fadbb39340db32ac6f3538d90e686faa9ba831833bbf"
+    },
+    "references/best-paper/ccf-paper-writer/references/writing-checklists.md": {
+      "source": "Best_Paper_skills",
+      "path": "ccf-paper-writer/references/writing-checklists.md",
+      "blob": "70bcde5692334dc2bd1d2c597074984789498ef1",
+      "sha256": "0f3773c4db12f85111b74fe1468e95643da4973f23896aa1a16a3741a284d922"
+    },
+    "scripts/paperbanana/retriever_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/retriever_agent.py",
+      "blob": "9b29dc43eddfcc2d3e74191759ec515afd177592",
+      "sha256": "357e95b2bdd1cf77cab2dbb99f8def7e24d8e411fcf344c7f20ecd69887441ea"
+    },
+    "scripts/paperbanana/planner_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/planner_agent.py",
+      "blob": "7af02334e0f457be8d8bdb7077daa9f3f8fee9a4",
+      "sha256": "5f40acd73d59fce23b6436dedbaec5d75f76285c3ec880ec79052ef990c314e5"
+    },
+    "scripts/paperbanana/stylist_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/stylist_agent.py",
+      "blob": "d0659a152049d1e1a5212fbe47881d2151680792",
+      "sha256": "15eb3fd52b8a6c9368cb8ec1e7b9903dcb41c728fa4bc26faad78dde8986ea96"
+    },
+    "scripts/paperbanana/critic_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/critic_agent.py",
+      "blob": "16872800d14568fe46a3b86f34c5c8d90b2acb95",
+      "sha256": "f89827c725baa451da15bb8de7ce87999aefd22f0cf8b4c783b86f9ce0eec787"
+    },
+    "scripts/paperbanana/visualizer_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/visualizer_agent.py",
+      "blob": "37a462267a99dda686fe8c84546f2d0b940d4662",
+      "sha256": "7d69d9cc95fc5d94975a864aa2ef8ffc2c183ba82349bcef40bfe422a57716b9"
+    },
+    "scripts/paperbanana/base_agent.py": {
+      "source": "PaperBanana",
+      "path": "agents/base_agent.py",
+      "blob": "139fc02fc73f3e6fbaef832680c10391acc268e8",
+      "sha256": "394c15ab42c59cd25571cc8b07f2d0e1ae9bba2d106bb9f9418670ff6d12aab4"
+    },
+    "scripts/paperbanana/LICENSE": {
+      "source": "PaperBanana",
+      "path": "LICENSE",
+      "blob": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "scripts/paperbanana/image_utils.py": {
+      "source": "PaperBanana",
+      "path": "utils/image_utils.py",
+      "blob": "059e119a78737f05d707bb16bcbb23926943dd50",
+      "sha256": "151db2d0a62cf4659120029c24206439d27aaedb64472fa09e06795c43889b18"
+    },
+    "scripts/paperbanana/critic_rounds.py": {
+      "source": "PaperBanana",
+      "path": "utils/critic_rounds.py",
+      "blob": "dfde04569a7b5476851ab893c1b01d99011f7047",
+      "sha256": "2303784624d5ffc38279e4b678e443f84b033846e168711be5220753a90d24b6"
+    },
+    "scripts/paperbanana/legacy_generation_options.py": {
+      "source": "PaperBanana",
+      "path": "utils/legacy_generation_options.py",
+      "blob": "96cd7f15e4d0af18b04a14e45cbd09594f1dae60",
+      "sha256": "faec410585415e4912247aa0611f26c947c975a7ad386e5c4e37fc251394d2ef"
+    },
+    "scripts/paperbanana/style_guides/neurips2025_diagram_style_guide.md": {
+      "source": "PaperBanana",
+      "path": "style_guides/neurips2025_diagram_style_guide.md",
+      "blob": "25b4d31be90404d9c31638e439fddc11e15b5eab",
+      "sha256": "5f7e6b60a75f6a397bb67df56890caf3fb511dc3e71d4810e724812d82fa1fa3"
+    },
+    "scripts/paperbanana/style_guides/neurips2025_plot_style_guide.md": {
+      "source": "PaperBanana",
+      "path": "style_guides/neurips2025_plot_style_guide.md",
+      "blob": "330aa702cbc6ed5222424c59bfe067693db6cefb",
+      "sha256": "f0cbaeb8f1ef1deefea2bf159338a75b07a421b90adebef5ce25b5a174a33511"
+    }
+  }
+}

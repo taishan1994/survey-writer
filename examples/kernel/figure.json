@@ -1,0 +1,6 @@
+{
+  "kind": "bars",
+  "categories": ["Any success", "Last passing", "Final submission"],
+  "series": {"Model-task pairs (743)": [16, 10, -7], "Distinct tasks (250)": [11, 11, -2]},
+  "unit": "Additional successes (P minus E)"
+}

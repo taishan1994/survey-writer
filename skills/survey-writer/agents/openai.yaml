@@ -1,4 +1,4 @@
 interface:
   display_name: "学术综述写作"
-  short_description: "从文献调研、技术脉络与证据复算到双语综述成稿和独立审稿"
-  default_prompt: "使用 $survey-writer 撰写一篇学术综述，先找出同题综述尚未回答的问题，再用可核查的证据完成正文与图表。"
+  short_description: "集成 Best Paper Skills 与 PaperBanana，完成双语综述、绘图与复审"
+  default_prompt: "使用 $survey-writer 调研同题工作，撰写有可核查证据的综述，并用 PaperBanana 制作分类图、技术演进图与定量比较图。"
