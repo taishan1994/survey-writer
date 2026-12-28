@@ -5,9 +5,9 @@
 **稀疏矩阵运算在大语言模型推理中的使用综述**<br>
 *Sparse Matrix Computation in LLM Inference · Formats, Kernels, Hardware, and Adaptive Systems*
 
-[![中文论文](https://img.shields.io/badge/中文综述-14_页-126D72?style=flat-square)](zh.pdf)
-[![English paper](https://img.shields.io/badge/English_PDF-14_pages-2555A3?style=flat-square)](en.pdf)
-[![BibTeX](https://img.shields.io/badge/BibTeX-82_references-6F429B?style=flat-square)](library.bib)
+[![中文论文](https://img.shields.io/badge/中文综述-16_页-126D72?style=flat-square)](zh.pdf)
+[![English paper](https://img.shields.io/badge/English_PDF-15_pages-2555A3?style=flat-square)](en.pdf)
+[![BibTeX](https://img.shields.io/badge/BibTeX-91_references-6F429B?style=flat-square)](library.bib)
 [![PaperBanana figures](https://img.shields.io/badge/Figures-PaperBanana-8A5CF6?style=flat-square)](figures/)
 
 [下载中文 PDF](zh.pdf) · [Download English PDF](en.pdf) · [BibTeX](library.bib)
@@ -18,7 +18,7 @@
 
 > 稀疏矩阵运算不是简单地跳过零元素。真正决定收益的是稀疏表示、索引流、线程映射、硬件指令、格式转换、预处理和端到端重复次数能否共同闭合。
 
-**文献范围** · 2009--2026 · 双语 LaTeX 预印本 · 82 条正文引用与 82 条 BibTeX 条目 · 3 张图 · 5 张表 · 未投稿
+**文献范围** · 2009--2026 · 双语 LaTeX 预印本 · 91 条正文引用与 91 条 BibTeX 条目 · 3 张图 · 5 张表 · 未投稿
 
 本文重点关注 LLM 推理中的稀疏线性层、稀疏注意力、KV Cache、低比特稀疏 GEMM、2:4/N:M 硬件路径，以及自动调优和 LLM/Agent 生成 sparse kernel。科学计算、图学习和专用加速器作为执行模型对照。
 
@@ -103,6 +103,7 @@
 - [EC-SpMV](https://arxiv.org/abs/2507.12205) · [MACKO](https://proceedings.mlr.press/v306/macko26a.html) · [SPDP](https://arxiv.org/abs/2601.07333)
 - [R-Sparse](https://proceedings.iclr.cc/paper_files/paper/2025/hash/c0c165157df7e3082f9c6d70d3a4b6e9-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html) · [AlphaSparseTensor](https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/)
 - [SQUEEZEATTENTION](https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html) · [Self-Indexing KVCache](https://arxiv.org/abs/2603.14224) · [Flexible N:M Activation](https://aclanthology.org/2026.acl-industry.17/) · [Venom](https://arxiv.org/abs/2602.06183) · [SparseInfer](https://proceedings.mlr.press/v306/wang26hn.html)
+- [Fast KV Compaction](https://proceedings.mlr.press/v306/zweiger26a.html) · [Learning to Evict](https://proceedings.mlr.press/v306/moschella26a.html) · [CapKV](https://proceedings.mlr.press/v306/yang26bv.html) · [RLKV](https://proceedings.mlr.press/v306/du26e.html) · [ForesightKV](https://proceedings.mlr.press/v306/dong26h.html)
 
 ### Activation, low-bit, and structured sparsity · 激活、低比特与结构化稀疏
 
@@ -114,6 +115,7 @@
 
 - [MUSTAFAR](https://papers.neurips.cc/paper_files/paper/2025/hash/6ea69f8116b7c01e3c3e43b62e6868fc-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html) · [SQUEEZEATTENTION](https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html) · [Self-Indexing KVCache](https://arxiv.org/abs/2603.14224)
 - [SPIN](https://arxiv.org/abs/2604.26837) · [HiSparse](https://arxiv.org/abs/2608.07009) · [ECHO](https://www.usenix.org/system/files/osdi26-full-proceedings-interior.pdf) · [SparseEngine](https://arxiv.org/abs/2609.39068) · [Sieve](https://arxiv.org/abs/2612.11674) · [XM-Sparse](https://arxiv.org/abs/2611.22280)
+- [SANTA](https://proceedings.mlr.press/v306/lee26j.html) · [AsyncSpade](https://proceedings.mlr.press/v306/luo26g.html) · [Louver](https://arxiv.org/abs/2605.06763) · [Self-Indexing Attention](https://arxiv.org/abs/2609.13205)
 - [Context Sparsity](https://arxiv.org/abs/2605.24168) · [Fused3S](https://arxiv.org/abs/2505.08098) · [RIS-Kernel](https://arxiv.org/abs/2607.21927)
 
 ### Autotuning and agentic kernel generation · 自动调优与 Agent 生成 kernel
@@ -184,7 +186,7 @@ python ../../skills/survey-writer/scripts/survey.py check . --strict
 |---|---|
 | [`zh.pdf`](zh.pdf) / [`en.pdf`](en.pdf) | 双语编译结果 |
 | [`zh.tex`](zh.tex) / [`en.tex`](en.tex) | 双语 LaTeX 源文件 |
-| [`library.bib`](library.bib) | 82 条参考文献 |
+| [`library.bib`](library.bib) | 91 条参考文献 |
 | [`figures/taxonomy_paperbanana.png`](figures/taxonomy_paperbanana.png) | PaperBanana 风格分类图 |
 | [`figures/timeline_llm_paperbanana.png`](figures/timeline_llm_paperbanana.png) | PaperBanana 风格时间发展图 |
 | [`figures/evidence.png`](figures/evidence.png) | 证据边界图 |

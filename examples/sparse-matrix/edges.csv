@@ -17,4 +17,10 @@ spin2026,hisparse2026,idea,hierarchical KV serving,zh.tex:141-146,see official p
 echo2026,hisparse2026,idea,cache offload and prefetch,zh.tex:141-146,see official paper page
 sparseinfer2026,sparseengine2026,idea,adaptive sparse serving,zh.tex:141-146,see official paper page
 sparseengine2026,sieve2026,idea,runtime-aware sparse prefill,zh.tex:141-146,see official paper page
+shadowkv2025,santa2026,idea,sparse KV to stochastic attention,zh.tex:141-146,see official paper page
+selfindexkv2026,selfindexattention2026,idea,shared sign index across stages,zh.tex:141-146,see official paper page
+squeezeattention2025,capkv2026,idea,KV budget to information objective,zh.tex:141-146,see official paper page
+shadowkv2025,fastkvcompaction2026,idea,KV representation compaction,zh.tex:141-146,see official paper page
+asyncspade2026,hisparse2026,idea,selection and serving overlap,zh.tex:141-146,see official paper page
+sparseinfer2026,rlkv2026,idea,adaptive selection objective,zh.tex:141-146,see official paper page
 

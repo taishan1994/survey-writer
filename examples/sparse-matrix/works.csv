@@ -80,4 +80,13 @@ echo2026,ECHO: Efficient KV Cache Offloading with Lossless Prefetching for Servi
 sparseengine2026,SparseEngine: Sparse-First Inference Engine,https://arxiv.org/abs/2609.39068,bibliography,include,included in survey scope
 sieve2026,Sieve: Adaptive Late Materialization of FP8 KV for Sparse-Attention Prefill,https://arxiv.org/abs/2612.11674,bibliography,include,included in survey scope
 xmsparse2026,XM-Sparse: High-Throughput Sparse-Attention LLM Serving over Scale-up Memory Pools,https://arxiv.org/abs/2611.22280,bibliography,include,included in survey scope
+santa2026,Stochastic Sparse Attention for Memory-Bound Inference,https://proceedings.mlr.press/v306/lee26j.html,bibliography,include,included in survey scope
+asyncspade2026,AsyncSpade: Efficient Test-Time Scaling with Asynchronous Sparse Decoding,https://proceedings.mlr.press/v306/luo26g.html,bibliography,include,included in survey scope
+fastkvcompaction2026,Fast KV Compaction via Attention Matching,https://proceedings.mlr.press/v306/zweiger26a.html,bibliography,include,included in survey scope
+learningevict2026,Learning to Evict from Key-Value Cache,https://proceedings.mlr.press/v306/moschella26a.html,bibliography,include,included in survey scope
+capkv2026,Rethinking KV Cache Eviction via a Unified Information-Theoretic Objective,https://proceedings.mlr.press/v306/yang26bv.html,bibliography,include,included in survey scope
+rlkv2026,Which Heads Matter for Reasoning? RL-Guided KV Cache Compression,https://proceedings.mlr.press/v306/du26e.html,bibliography,include,included in survey scope
+foresightkv2026,ForesightKV: Optimizing KV Cache Eviction for Reasoning Models by Learning Long-Term Contribution,https://proceedings.mlr.press/v306/dong26h.html,bibliography,include,included in survey scope
+louver2026,Sparse Attention as a Range Searching Problem: Towards an Inference-Efficient Index for KV Cache,https://arxiv.org/abs/2605.06763,bibliography,include,included in survey scope
+selfindexattention2026,Self-Indexing Attention for Compression-Compatible Sparse Long-Context LLM Inference,https://arxiv.org/abs/2609.13205,bibliography,include,included in survey scope
 alphasparsetensor2025,AlphaSparseTensor: Discovering Faster Sparse Matrix Multiplication Algorithms on GPUs for LLM Inference,https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/,bibliography,include,included in survey scope

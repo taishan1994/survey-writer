@@ -25,3 +25,12 @@ echo2026,LLM serving,2026-07,USENIX OSDI 2026,public author list or anonymous,of
 sparseengine2026,LLM serving,2026-09,arXiv,public author list or anonymous,official paper page,none
 sieve2026,LLM serving,2026-12,arXiv,public author list or anonymous,official paper page,none
 xmsparse2026,LLM serving,2026-11,arXiv under review,public author list or anonymous,official paper page,none
+santa2026,sparse attention,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+asyncspade2026,sparse attention,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+fastkvcompaction2026,KV cache,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+learningevict2026,KV cache,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+capkv2026,KV cache,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+rlkv2026,KV cache,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+foresightkv2026,KV cache,2026-07,PMLR ICML 2026,public author list or anonymous,official paper page,none
+louver2026,sparse attention,2026-05,arXiv,public author list or anonymous,official paper page,none
+selfindexattention2026,sparse attention,2026-09,arXiv,public author list or anonymous,official paper page,none
