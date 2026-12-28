@@ -24,3 +24,21 @@
 ## 复算与版本
 
 记录固定输入、提取命令、输出路径、敏感性检查和排版方式。单独保存内部评审与回复。
+
+- csr5
+
+- taco
+
+- sparsetir
+
+- nvidiasparse2020
+
+- sparsefp8llama2024
+
+- sparsegpt2023
+
+- wanda2023
+
+- mustafar2025
+
+- activation24sparsity2025

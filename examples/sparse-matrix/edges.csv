@@ -1,2 +1,13 @@
-﻿source,target,kind,component,locator,url
+source,target,kind,component,locator,url
 rsparse2025,shadowkv2025,idea,shared sparse inference constraints,zh.tex:141,https://proceedings.mlr.press/v267/sun25b.html
+liu2015csr5,kjolstad2017taco,idea,format abstraction pressure,zh.tex:139-145,see zh.tex evidence
+kjolstad2017taco,sparseTIR2023,idea,iteration-space compiler lineage,zh.tex:139-145,see zh.tex evidence
+sparseTIR2023,alphasparsetensor2025,idea,sparse compiler and auto-discovery,zh.tex:139-145,see zh.tex evidence
+alphasparsetensor2025,sparsezeta2026,idea,automated search,zh.tex:139-145,see zh.tex evidence
+sparsezeta2026,sparseditto2026,idea,agentic kernel generation,zh.tex:139-145,see zh.tex evidence
+nvidiasparse2020,sparsefp8llama2024,idea,hardware path,zh.tex:139-145,see zh.tex evidence
+nvidiasparse2020,slidesparse2026,idea,window decomposition,zh.tex:139-145,see zh.tex evidence
+sparsegpt2023,rsparse2025,idea,weight/activation sparsity evolution,zh.tex:139-145,see zh.tex evidence
+wanda2023,rsparse2025,idea,weight/activation sparsity evolution,zh.tex:139-145,see zh.tex evidence
+squeezeattention2025,selfindexkv2026,idea,KV budget to indexing,zh.tex:139-145,see zh.tex evidence
+activation24sparsity2025,venom2026,idea,activation hardware path,zh.tex:139-145,see zh.tex evidence

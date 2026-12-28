@@ -5,9 +5,9 @@
 **稀疏矩阵运算在大语言模型推理中的使用综述**<br>
 *Sparse Matrix Computation in LLM Inference · Formats, Kernels, Hardware, and Adaptive Systems*
 
-[![中文论文](https://img.shields.io/badge/中文综述-13_页-126D72?style=flat-square)](zh.pdf)
-[![English paper](https://img.shields.io/badge/English_PDF-13_pages-2555A3?style=flat-square)](en.pdf)
-[![BibTeX](https://img.shields.io/badge/BibTeX-71_references-6F429B?style=flat-square)](library.bib)
+[![中文论文](https://img.shields.io/badge/中文综述-14_页-126D72?style=flat-square)](zh.pdf)
+[![English paper](https://img.shields.io/badge/English_PDF-14_pages-2555A3?style=flat-square)](en.pdf)
+[![BibTeX](https://img.shields.io/badge/BibTeX-75_references-6F429B?style=flat-square)](library.bib)
 [![PaperBanana figures](https://img.shields.io/badge/Figures-PaperBanana-8A5CF6?style=flat-square)](figures/)
 
 [下载中文 PDF](zh.pdf) · [Download English PDF](en.pdf) · [BibTeX](library.bib)
@@ -18,7 +18,7 @@
 
 > 稀疏矩阵运算不是简单地跳过零元素。真正决定收益的是稀疏表示、索引流、线程映射、硬件指令、格式转换、预处理和端到端重复次数能否共同闭合。
 
-**文献范围** · 2009--2026 · 双语 LaTeX 预印本 · 71 条正文引用与 71 条 BibTeX 条目 · 3 张图 · 5 张表 · 未投稿
+**文献范围** · 2009--2026 · 双语 LaTeX 预印本 · 75 条正文引用与 75 条 BibTeX 条目 · 3 张图 · 5 张表 · 未投稿
 
 本文重点关注 LLM 推理中的稀疏线性层、稀疏注意力、KV Cache、低比特稀疏 GEMM、2:4/N:M 硬件路径，以及自动调优和 LLM/Agent 生成 sparse kernel。科学计算、图学习和专用加速器作为执行模型对照。
 
@@ -102,16 +102,17 @@
 - [Flash-LLM](https://arxiv.org/abs/2409.08268) · [SpInfer](https://arxiv.org/abs/2401.04274) · [GeneralSparse](https://arxiv.org/abs/2405.11212)
 - [EC-SpMV](https://arxiv.org/abs/2507.12205) · [MACKO](https://proceedings.mlr.press/v306/macko26a.html) · [SPDP](https://arxiv.org/abs/2601.07333)
 - [R-Sparse](https://proceedings.iclr.cc/paper_files/paper/2025/hash/c0c165157df7e3082f9c6d70d3a4b6e9-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html) · [AlphaSparseTensor](https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/)
+- [SQUEEZEATTENTION](https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html) · [Self-Indexing KVCache](https://arxiv.org/abs/2603.14224) · [Flexible N:M Activation](https://aclanthology.org/2026.acl-industry.17/) · [Venom](https://arxiv.org/abs/2602.06183)
 
 ### Activation, low-bit, and structured sparsity · 激活、低比特与结构化稀疏
 
-- [2:4 Activation Sparsity](https://arxiv.org/abs/2503.16672) · [V:N:M](https://arxiv.org/abs/2410.16135) · [Sparse Llama FP8](https://developers.redhat.com/articles/2024/12/18/24-sparse-llama-fp8-sota-performance-nvidia-hopper-gpus)
+- [2:4 Activation Sparsity](https://arxiv.org/abs/2503.16672) · [Venom](https://arxiv.org/abs/2602.06183) · [Flexible N:M Activation](https://aclanthology.org/2026.acl-industry.17/) · [V:N:M](https://arxiv.org/abs/2410.16135) · [Sparse Llama FP8](https://developers.redhat.com/articles/2024/12/18/24-sparse-llama-fp8-sota-performance-nvidia-hopper-gpus)
 - [VR-SparseQuant](https://arxiv.org/abs/2611.25717) · [AWSLQ](https://openreview.net/forum?id=J7Z6E1aisY) · [SlideSparse](https://proceedings.mlr.press/v306/hao26a.html)
 - [Is 2:4 Sparsity Still Worth It?](https://arxiv.org/abs/2610.28947) — 作为额外稀疏性可能损害精度或速度的反例。
 
 ### Attention and KV Cache · 稀疏注意力与 KV Cache
 
-- [MUSTAFAR](https://papers.neurips.cc/paper_files/paper/2025/hash/6ea69f8116b7c01e3c3e43b62e6868fc-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html)
+- [MUSTAFAR](https://papers.neurips.cc/paper_files/paper/2025/hash/6ea69f8116b7c01e3c3e43b62e6868fc-Abstract-Conference.html) · [ShadowKV](https://proceedings.mlr.press/v267/sun25b.html) · [SQUEEZEATTENTION](https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html) · [Self-Indexing KVCache](https://arxiv.org/abs/2603.14224)
 - [Context Sparsity](https://arxiv.org/abs/2605.24168) · [Fused3S](https://arxiv.org/abs/2505.08098) · [RIS-Kernel](https://arxiv.org/abs/2607.21927)
 
 ### Autotuning and agentic kernel generation · 自动调优与 Agent 生成 kernel
@@ -172,7 +173,7 @@ python ../../skills/survey-writer/scripts/survey.py check .
 python ../../skills/survey-writer/scripts/survey.py check . --strict
 ```
 
-当前结构检查结果为中文和英文各 71 条正文引用，71 条 BibTeX 条目，3 张图，5 张表和 8 个交叉引用标签。严格检查还要求检索、候选论文和主张记录，当前示例中的 CSV 是最小记录，完整论文结构检查通过，严格工作区检查保留为待补项。
+当前结构检查结果为中文和英文各 75 条正文引用，75 条 BibTeX 条目，3 张图，5 张表和 8 个交叉引用标签。严格检查还要求检索、候选论文和主张记录，当前示例中的 CSV 是最小记录，完整论文结构检查通过，严格工作区检查保留为待补项。
 
 <a id="project-files"></a>
 
@@ -182,7 +183,7 @@ python ../../skills/survey-writer/scripts/survey.py check . --strict
 |---|---|
 | [`zh.pdf`](zh.pdf) / [`en.pdf`](en.pdf) | 双语编译结果 |
 | [`zh.tex`](zh.tex) / [`en.tex`](en.tex) | 双语 LaTeX 源文件 |
-| [`library.bib`](library.bib) | 71 条参考文献 |
+| [`library.bib`](library.bib) | 75 条参考文献 |
 | [`figures/taxonomy_paperbanana.png`](figures/taxonomy_paperbanana.png) | PaperBanana 风格分类图 |
 | [`figures/timeline_llm_paperbanana.png`](figures/timeline_llm_paperbanana.png) | PaperBanana 风格时间发展图 |
 | [`figures/evidence.png`](figures/evidence.png) | 证据边界图 |

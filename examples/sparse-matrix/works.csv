@@ -1,4 +1,4 @@
-﻿key,title,url,version,status,reason
+key,title,url,version,status,reason
 saad2003iterative,Iterative Methods for Sparse Linear Systems,https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf,bibliography,include,included in survey scope
 bell2009spmv,Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors,see library.bib metadata,bibliography,include,included in survey scope
 buluc2012parallel,Parallel Sparse Matrix-Matrix Multiplication and Indexing,https://arxiv.org/abs/1109.3739,bibliography,include,included in survey scope
@@ -36,7 +36,7 @@ dasp2023,DASP: Specific Dense Matrix Multiply-Accumulate Units Accelerated Gener
 spada2023,SPADA: Accelerating Sparse Matrix Multiplication with Adaptive Dataflow,https://arxiv.org/abs/2301.10852,bibliography,include,included in survey scope
 zhao2025accspmm,Acc-SpMM: Accelerating General-purpose Sparse Matrix-Matrix Multiplication with GPU Tensor Cores,https://arxiv.org/abs/2501.09251,bibliography,include,included in survey scope
 xiang2025cutespmm,cuTeSpMM: Accelerating Sparse-Dense Matrix Multiplication using GPU Tensor Cores,https://arxiv.org/abs/2504.06443,bibliography,include,included in survey scope
-macko2025,MACKO: Sparse Matrix-Vector Multiplication for Low Sparsity,https://arxiv.org/abs/2511.13061,bibliography,include,included in survey scope
+macko2026,MACKO: Sparse Matrix-Vector Multiplication for Low Sparsity,https://arxiv.org/abs/2511.13061,bibliography,include,included in survey scope
 liu2026asyncsparse,AsyncSparse: Accelerating Sparse Matrix-Matrix Multiplication on Asynchronous GPU Architectures,https://arxiv.org/abs/2604.17834,bibliography,include,included in survey scope
 lu2026moderate,Accelerating GPU Inference of Large Language Models with Moderately Unstructured Sparse Weight Matrices,https://arxiv.org/abs/2607.08786,bibliography,include,included in survey scope
 kim2026spdp,Unified Static-Dynamic Pruning for Efficient LLM Inference,https://arxiv.org/abs/2607.21985,bibliography,include,included in survey scope
@@ -69,4 +69,8 @@ sparseditto2026,SparseDitto: Customizing GPU Kernels for Different Sparsity Patt
 sparsezeta2026,SparseZETA: Intelligent Auto-tuner for Designing High-Performance SpMV Programs,https://pldi26.sigplan.org/details/pldi-2026-papers/70/SparseZETA-Intelligent-Auto-tuner-for-Designing-High-Performance-SpMV-Programs,bibliography,include,included in survey scope
 rsparse2025,R-Sparse: Rank-Aware Activation Sparsity for Efficient LLM Inference,https://proceedings.iclr.cc/paper_files/paper/2025/hash/c0c165157df7e3082f9c6d70d3a4b6e9-Abstract-Conference.html,bibliography,include,included in survey scope
 shadowkv2025,ShadowKV: KV Cache in Shadows for High-Throughput Long-Context LLM Inference,https://proceedings.mlr.press/v267/sun25b.html,bibliography,include,included in survey scope
+squeezeattention2025,SQUEEZEATTENTION: 2D Management of KV-Cache in LLM Inference via Layer-wise Optimal Budget,https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html,bibliography,include,included in survey scope
+selfindexkv2026,Self-Indexing KVCache: Predicting Sparse Attention from Compressed Keys,https://arxiv.org/abs/2603.14224,bibliography,include,included in survey scope
+alanova2026nmactivation,Motivating Next-Gen Accelerators with Flexible N:M Activation Sparsity via Benchmarking Lightweight Post-Training Sparsification Approaches,https://aclanthology.org/2026.acl-industry.17/,bibliography,include,included in survey scope
+venom2026,To 2:4 Sparsity and Beyond: Neuron-level Activation Function to Accelerate LLM Pre-Training,https://arxiv.org/abs/2602.06183,bibliography,include,included in survey scope
 alphasparsetensor2025,AlphaSparseTensor: Discovering Faster Sparse Matrix Multiplication Algorithms on GPUs for LLM Inference,https://craft.cs.tsinghua.edu.cn/publication/alphasparsetensor-discovering-faster-sparse-matrix-multiplication-algorithms-on-gpus-for-llm-inference/,bibliography,include,included in survey scope

@@ -2,3 +2,19 @@ key,branch,month,date_source,affiliation,affiliation_source,logo_source
 rsparse2025,LLM inference,2025-05,ICLR proceedings,public author list,official page,none
 shadowkv2025,LLM inference,2025-07,PMLR,public author list,official page,none
 sparseditto2026,agentic kernels,2026-08,arXiv,public author list,arXiv,none
+squeezeattention2025,LLM inference,2025-05,ICLR proceedings,public author list,official page,none
+selfindexkv2026,LLM inference,2026-03,AAAI proceedings,public author list,official page,none
+venom2026,LLM inference,2026-02,arXiv,public author list,official page,none
+alanova2026nmactivation,hardware/activation,2026-07,ACL Anthology,public author list,official page,none
+nvidiasparse2020,hardware,2020-01,official paper metadata,public author list,official page,none
+sparsefp8llama2024,hardware,2024-12,official paper metadata,public author list,official page,none
+slidesparse2026,hardware,2026-01,official paper metadata,public author list,official page,none
+sparsegpt2023,LLM inference,2023-01,official paper metadata,public author list,official page,none
+wanda2023,LLM inference,2023-01,official paper metadata,public author list,official page,none
+mustafar2025,LLM inference,2025-12,official paper metadata,public author list,official page,none
+activation24sparsity2025,hardware/activation,2025-03,official paper metadata,public author list,official page,none
+liu2015csr5,research map,2025-01,figure mapping,public author list,official page,none
+kjolstad2017taco,research map,2025-01,figure mapping,public author list,official page,none
+sparseTIR2023,research map,2025-01,figure mapping,public author list,official page,none
+alphasparsetensor2025,research map,2025-01,figure mapping,public author list,official page,none
+sparsezeta2026,research map,2025-01,figure mapping,public author list,official page,none

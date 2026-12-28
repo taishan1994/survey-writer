@@ -1,7 +1,6 @@
 @book{saad2003iterative,
   author={Saad, Yousef}, title={Iterative Methods for Sparse Linear Systems}, edition={2}, publisher={SIAM}, year={2003}, url={https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf}}
 @techreport{bell2009spmv, author={Bell, Nathan and Garland, Michael}, title={Implementing Sparse Matrix-Vector Multiplication on Throughput-Oriented Processors}, institution={NVIDIA}, year={2009}, number={NVR-2008-004}}
-, journal={The International Journal of High Performance Computing Applications}, volume={25}, number={4}, pages={496--509}, year={2011}, doi={10.1177/1094342011403516}}
 @article{buluc2012parallel, author={Buluç, Aydin and Gilbert, John R.}, title={Parallel Sparse Matrix-Matrix Multiplication and Indexing}, journal={SIAM Journal on Scientific Computing}, volume={34}, number={4}, pages={C170--C198}, year={2012}, url={https://arxiv.org/abs/1109.3739}}
 @article{kreutzer2014sell, author={Kreutzer, Moritz and Hager, Georg and Wellein, Gerhard and Rüde, Ulrich and Schewski, Jan}, title={A Unified Sparse Matrix Data Format for Modern Processors with Wide SIMD Units}, journal={SIAM Journal on Scientific Computing}, volume={36}, number={5}, pages={C401--C423}, year={2014}, doi={10.1137/130930352}}
 @inproceedings{liu2015csr5, author={Liu, Weifeng and Vinter, Brian}, title={CSR5: An Efficient Storage Format for Cross-Platform Sparse Matrix-Vector Multiplication}, booktitle={Proceedings of the 29th ACM International Conference on Supercomputing}, pages={339--350}, year={2015}, doi={10.1145/2751205.2751209}}
@@ -44,10 +43,10 @@
   author={Xiang, Lizhi and Asudeh, Omid and Sabin, Gerald and Sukumaran-Rajam, Aravind and Sadayappan, P.},
   title={cuTeSpMM: Accelerating Sparse-Dense Matrix Multiplication using GPU Tensor Cores},
   journal={arXiv preprint arXiv:2504.06443}, year={2025}, url={https://arxiv.org/abs/2504.06443}}
-@article{macko2025,
+@inproceedings{macko2026,
   author={Macko, Vladimír and Boža, Vladimír},
   title={MACKO: Sparse Matrix-Vector Multiplication for Low Sparsity},
-  journal={arXiv preprint arXiv:2511.13061}, year={2025}, url={https://arxiv.org/abs/2511.13061}}
+  booktitle={Proceedings of the 43rd International Conference on Machine Learning}, series={Proceedings of Machine Learning Research}, volume={306}, pages={85430--85445}, year={2026}, url={https://arxiv.org/abs/2511.13061}}
 @article{liu2026asyncsparse,
   author={Liu, Jie and Pu, Huanzhi and Zhang, Zhiru},
   title={AsyncSparse: Accelerating Sparse Matrix-Matrix Multiplication on Asynchronous GPU Architectures},
@@ -60,9 +59,6 @@
   author={Kim, Jinhyeok and Lee, Yejoon and Do, Jaeyoung},
   title={Unified Static-Dynamic Pruning for Efficient LLM Inference},
   journal={Proceedings of the VLDB Endowment}, year={2026}, url={https://arxiv.org/abs/2607.21985}}
-,
-  title={A GPU Engine for Sparse Matrix-Vector Products on k2-Tree-Compressed Graphs},
-  journal={arXiv preprint arXiv:2611.03610}, year={2026}, url={https://arxiv.org/abs/2611.03610}}
 
 @article{scheffler2025occamy,
   author={Scheffler, Paul and Benz, Thomas and Potocnik, Viviane and Fischer, Tim and Colagrande, Luca and Wistoff, Nils and Zhang, Yichao and Bertaccini, Luca and Ottavi, Gianmarco and Eggimann, Manuel and Cavalcante, Matheus and Paulin, Gianna and Gürkaynak, Frank K. and Rossi, Davide and Benini, Luca},
@@ -207,6 +203,27 @@
   booktitle={Proceedings of the 42nd International Conference on Machine Learning},
   series={Proceedings of Machine Learning Research}, volume={267}, pages={57355--57373}, year={2025},
   publisher={PMLR}, url={https://proceedings.mlr.press/v267/sun25b.html}}
+@inproceedings{squeezeattention2025,
+  author={Wang, Zihao and Cui, Bin and Gan, Shaoduo},
+  title={SQUEEZEATTENTION: 2D Management of KV-Cache in LLM Inference via Layer-wise Optimal Budget},
+  booktitle={International Conference on Learning Representations}, year={2025},
+  url={https://proceedings.iclr.cc/paper_files/paper/2025/hash/3b0a8df568ec496a717566a7f8158aaa-Abstract-Conference.html}}
+@inproceedings{selfindexkv2026,
+  author={Yang, Xu and Zhang, Jiapeng and Zhao, Dongyang and Chen, Guo and Tang, Zhuo},
+  title={Self-Indexing KVCache: Predicting Sparse Attention from Compressed Keys},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence}, year={2026},
+  url={https://arxiv.org/abs/2603.14224}}
+@inproceedings{alanova2026nmactivation,
+  author={Alanova, Shirin and Kazistova, Kristina and Galaeva, Ekaterina and Kostromina, Alina and Smirnov, Vladimir and Redko, Dmitry and Dontsov, Alexey and Zhelnin, Maxim and Burnaev, Evgeny and Shvetsov, Egor},
+  title={Motivating Next-Gen Accelerators with Flexible N:M Activation Sparsity via Benchmarking Lightweight Post-Training Sparsification Approaches},
+  booktitle={Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics, Industry Track}, pages={242--258}, year={2026},
+  url={https://aclanthology.org/2026.acl-industry.17/}}
+@article{venom2026,
+  author={Madhyastha, Meghana and Haziza, Daniel and Cai, Jesse and Ardalani, Newsha and Bu, Zhiqi and Wu, Carole-Jean},
+  title={To 2:4 Sparsity and Beyond: Neuron-level Activation Function to Accelerate LLM Pre-Training},
+  journal={arXiv preprint arXiv:2602.06183}, year={2026},
+  url={https://arxiv.org/abs/2602.06183}}
+
 @inproceedings{alphasparsetensor2025,
   author={Wang, Xuanzheng and Miao, Shuo and Zhu, Zihan and Qu, Peng and Zhang, Youhui},
   title={AlphaSparseTensor: Discovering Faster Sparse Matrix Multiplication Algorithms on GPUs for LLM Inference},
